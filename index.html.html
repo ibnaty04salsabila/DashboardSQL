@@ -1,0 +1,2621 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cute Brew🐾 — Coffee Shop Sales Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@300;400;500;600;700&family=Quicksand:wght@300;400;500;600;700&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;cursor:none!important}
+#cursor-dot{position:fixed;z-index:99999;pointer-events:none;width:8px;height:8px;border-radius:50%;background:var(--gold3);top:0;left:0;transform:translate(-50%,-50%);transition:transform .1s,background .2s,width .2s,height .2s}
+#cursor-ring{position:fixed;z-index:99998;pointer-events:none;width:36px;height:36px;border-radius:50%;border:2px solid rgba(181,141,109,.4);top:0;left:0;transform:translate(-50%,-50%);transition:width .3s,height .3s,border-color .3s,left .12s ease-out,top .12s ease-out}
+.cursor-hover #cursor-ring{width:54px;height:54px;border-color:var(--gold3);background:rgba(181,141,109,.06)}
+.cursor-hover #cursor-dot{width:4px;height:4px;background:var(--gold3)}
+
+/* LOADER */
+#loader{position:fixed;inset:0;z-index:9999;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity .8s ease,visibility .8s}
+#loader.hidden{opacity:0;visibility:hidden;pointer-events:none}
+.loader-brand{font-family:'Fredoka',sans-serif;font-size:clamp(48px,10vw,88px);font-weight:700;color:var(--gold3);letter-spacing:.05em;line-height:1;margin-top:10px}
+.loader-sub{font-family:'Quicksand',sans-serif;font-size:14px;font-weight:600;color:var(--muted);margin-top:10px}
+.loader-bar-wrap{width:220px;height:6px;background:var(--bg4);border-radius:10px;margin-top:32px;overflow:hidden;border:1px solid var(--border)}
+.loader-bar-fill{height:100%;width:0%;background:linear-gradient(90deg,var(--gold),var(--gold2));border-radius:10px;animation:loaderFill 2.6s cubic-bezier(.4,0,.2,1) forwards}
+@keyframes loaderFill{to{width:100%}}
+.loader-steps{margin-top:18px;font-family:'Quicksand',sans-serif;font-size:12px;font-weight:600;color:var(--muted);letter-spacing:.02em;min-height:18px;text-align:center}
+
+/* Cute Cup Loader Animation */
+.cute-cup-loader {
+  width: 70px;
+  height: 52px;
+  background: var(--gold);
+  border-radius: 0 0 30px 30px;
+  position: relative;
+  border: 4px solid var(--gold3);
+  animation: cupWiggle 1.5s infinite ease-in-out alternate;
+}
+.cute-cup-loader::after {
+  content: '';
+  position: absolute;
+  top: 8px;
+  right: -18px;
+  width: 14px;
+  height: 22px;
+  border: 4px solid var(--gold3);
+  border-left: none;
+  border-radius: 0 10px 10px 0;
+}
+.cute-cup-loader .smile {
+  position: absolute;
+  top: 20px;
+  left: 24px;
+  width: 12px;
+  height: 8px;
+  border: 3px solid var(--gold3);
+  border-top: none;
+  border-radius: 0 0 12px 12px;
+}
+.cute-cup-loader .eye {
+  width: 6px;
+  height: 6px;
+  background: var(--gold3);
+  border-radius: 50%;
+  position: absolute;
+  top: 14px;
+}
+.cute-cup-loader .eye-left { left: 16px; }
+.cute-cup-loader .eye-right { right: 16px; }
+.cute-cup-loader .steam {
+  position: absolute;
+  top: -18px;
+  width: 4px;
+  height: 12px;
+  background: var(--muted);
+  border-radius: 2px;
+  animation: steamRise 1.6s infinite ease-in-out;
+  opacity: 0;
+}
+.cute-cup-loader .steam-1 { left: 16px; animation-delay: 0.1s; }
+.cute-cup-loader .steam-2 { left: 30px; animation-delay: 0.4s; }
+.cute-cup-loader .steam-3 { left: 44px; animation-delay: 0.7s; }
+
+@keyframes cupWiggle {
+  0% { transform: rotate(-3deg); }
+  100% { transform: rotate(3deg); }
+}
+@keyframes steamRise {
+  0% { transform: translateY(0) scaleY(1); opacity: 0; }
+  50% { transform: translateY(-6px) scaleY(1.2); opacity: 0.6; }
+  100% { transform: translateY(-12px) scaleY(0.8); opacity: 0; }
+}
+
+:root{
+  --bg:#FDFBF9;--bg1:#FFFFFF;--bg2:#FAF6F2;--bg3:#FCFAF7;--bg4:#F3EBE3;
+  --gold:#B58D6D;--gold2:#8E6C52;--gold3:#6F4E37;
+  --ember:#E08E79;--teal:#9AC4C8;--sage:#B4C3A3;--plum:#C5A3C3;
+  --cream:#6F4E37;--muted:#A08C7E;
+  --border:rgba(181,141,109,.16);--border2:rgba(181,141,109,.3);--border3:rgba(111,78,55,.45);
+  --glow:rgba(181,141,109,.06);--glow2:rgba(181,141,109,.12);
+  --r:24px;--r2:30px;
+  --sh: inset 0 1px 0 rgba(255, 255, 255, 0.6), 0 10px 30px rgba(111, 78, 55, 0.05), 0 2px 8px rgba(111, 78, 55, 0.02);
+  --sh-gold: 0 10px 30px rgba(181, 141, 109, 0.15);
+  --nav-bg: rgba(253,251,249,.82);
+}
+body.dark {
+  --bg:#1E140F;--bg1:#2A1E17;--bg2:#251A13;--bg3:#2D2018;--bg4:#36271D;
+  --gold:#D7B899;--gold2:#C5A383;--gold3:#FFF0E0;
+  --cream:#FFF0E0;--muted:#A99282;
+  --border:rgba(215,184,153,.12);--border2:rgba(215,184,153,.26);--border3:rgba(255,240,224,.4);
+  --glow:rgba(215,184,153,.04);--glow2:rgba(215,184,153,.08);
+  --sh: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 10px 30px rgba(0, 0, 0, 0.25), 0 2px 8px rgba(0, 0, 0, 0.1);
+  --sh-gold: 0 10px 30px rgba(215, 184, 153, 0.1);
+  --nav-bg: rgba(30,20,15,.82);
+}
+html{scroll-behavior:smooth}
+body{background-color:var(--bg);background-image:radial-gradient(var(--border) 1.2px, transparent 1.2px);background-size:24px 24px;color:var(--cream);font-family:'Quicksand',sans-serif;min-height:100vh;overflow-x:hidden}
+#particles-canvas{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.6}
+.ambient{position:fixed;pointer-events:none;z-index:0;border-radius:50%;filter:blur(120px);opacity:.25}
+.ambient-1{width:700px;height:700px;background:#EADBC8;top:-200px;left:-150px;animation:drift1 20s ease-in-out infinite alternate}
+.ambient-2{width:550px;height:550px;background:#DAC0A3;bottom:-150px;right:-100px;animation:drift2 24s ease-in-out infinite alternate}
+.ambient-3{width:450px;height:450px;background:#F8F0E5;top:50%;left:50%;animation:drift3 28s ease-in-out infinite alternate}
+.ambient-4{width:350px;height:350px;background:#EADBC8;top:25%;right:12%;animation:drift4 22s ease-in-out infinite alternate}
+@keyframes drift1{to{transform:translate(60px,50px)}}
+@keyframes drift2{to{transform:translate(-50px,-60px)}}
+@keyframes drift3{to{transform:translate(50px,-40px)}}
+@keyframes drift4{to{transform:translate(-30px,40px)}}
+
+/* NAV */
+.page{position:relative;z-index:1}
+nav{position:sticky;top:0;z-index:200;display:flex;align-items:center;justify-content:space-between;padding:16px 48px;background:var(--nav-bg);backdrop-filter:blur(24px) saturate(1.4);border-bottom:2.5px dashed var(--border);transition:padding .3s}
+nav.scrolled{padding:12px 48px}
+.nav-logo{font-family:'Fredoka',sans-serif;font-size:26px;font-weight:600;color:var(--gold3);letter-spacing:.02em;display:flex;align-items:baseline;gap:6px}
+.nav-logo sup{font-size:12px;color:var(--ember);font-family:'Fredoka',sans-serif;font-weight:500}
+.nav-tabs{display:flex;gap:6px;background:var(--bg2);border:1.5px solid var(--border);border-radius:50px;padding:4px}
+.nav-tab{padding:8px 22px;border-radius:50px;font-size:12px;letter-spacing:.02em;text-transform:none;font-family:'Fredoka',sans-serif;font-weight:600;color:var(--muted);background:transparent;border:none;transition:all .25s ease;position:relative}
+.nav-tab:hover{background:rgba(181,141,109,0.1);color:var(--gold3)}
+.nav-tab.active{background:linear-gradient(135deg, var(--gold2), var(--gold3));color:#FFFFFF;box-shadow:0 6px 14px rgba(111,78,55,0.18)}
+
+.nav-right{display:flex;align-items:center;gap:16px}
+.nav-badge{padding:6px 14px;border-radius:50px;border:2px solid var(--border);font-size:12px;font-weight:600;color:var(--gold2);font-family:'JetBrains Mono',monospace;background:var(--bg1)}
+.nav-dot{width:8px;height:8px;border-radius:50%;background:var(--sage);box-shadow:0 0 10px var(--sage);animation:blink 2s ease-in-out infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+.nav-icon-btn{width:36px;height:36px;border-radius:50%;border:2px solid var(--border);background:var(--bg1);color:var(--muted);display:flex;align-items:center;justify-content:center;font-size:14px;transition:all .3s}
+.nav-icon-btn:hover{border-color:var(--gold);color:var(--gold3);background:var(--bg2)}
+
+/* SECTION VIEWS */
+.section-view{display:none}
+.section-view.active{display:block}
+
+/* HERO */
+.hero{padding:60px 48px 40px;display:grid;grid-template-columns:1fr auto;align-items:center;gap:40px}
+.hero-eyebrow{font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--ember);font-family:'Fredoka',sans-serif;margin-bottom:16px;display:flex;align-items:center;gap:10px}
+.hero-eyebrow::before{content:'';display:inline-block;width:24px;height:2px;background:var(--ember)}
+.hero-title{font-family:'Fredoka',sans-serif;font-size:clamp(42px,6.5vw,76px);font-weight:600;line-height:1.05;color:var(--gold3);letter-spacing:-.01em}
+.hero-title em{font-style:normal;background:linear-gradient(135deg, var(--gold), var(--gold3));-webkit-background-clip:text;-webkit-text-fill-color:transparent;font-weight:700}
+.hero-desc{margin-top:20px;font-size:14.5px;line-height:1.75;color:var(--muted);max-width:500px;font-family:'Quicksand',sans-serif;font-weight:500}
+.hero-cta-row{margin-top:28px;display:flex;gap:12px;align-items:center}
+.btn-primary{padding:12px 28px;border-radius:50px;background:var(--gold);color:#FFFFFF;font-family:'Fredoka',sans-serif;font-size:12px;font-weight:600;letter-spacing:.02em;text-transform:none;border:none;transition:all .3s;box-shadow: 0 4px 12px rgba(181,141,109,0.25)}
+.btn-primary:hover{background:var(--gold3);transform:translateY(-2px);box-shadow:0 8px 24px rgba(111,78,55,.3)}
+.btn-ghost{padding:11px 24px;border-radius:50px;background:transparent;color:var(--gold2);font-family:'Fredoka',sans-serif;font-size:12px;font-weight:600;letter-spacing:.02em;text-transform:none;border:2px solid var(--gold);transition:all .3s}
+.btn-ghost:hover{border-color:var(--gold3);background:rgba(181,141,109,.06);color:var(--gold3)}
+.hero-stats{display:flex;flex-direction:column;gap:20px;border-left:2px dashed var(--border);padding-left:40px;min-width:240px}
+.hero-stat-label{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:4px;font-family:'Fredoka',sans-serif}
+.hero-stat-value{font-family:'Fredoka',sans-serif;font-size:38px;font-weight:600;color:var(--gold2);line-height:1}
+.hero-stat-value .unit{font-size:18px;color:var(--gold)}
+
+/* TICKER */
+.ticker-wrap{background:var(--bg2);border-top:2px dashed var(--border);border-bottom:2px dashed var(--border);padding:12px 0;overflow:hidden;white-space:nowrap}
+.ticker-inner{display:inline-flex;gap:60px;animation:tickerMove 30s linear infinite}
+.ticker-item{font-family:'Fredoka',sans-serif;font-size:13px;color:var(--cream);letter-spacing:.02em;display:inline-flex;align-items:center;gap:8px;flex-shrink:0}
+.ticker-item .up{color:var(--sage);font-weight:600}
+.ticker-item .sep-dot{color:var(--border)}
+@keyframes tickerMove{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
+
+/* KPI STRIP */
+.kpi-strip{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin:0 48px 40px}
+.kpi-tile{padding:24px;border:1.5px solid var(--border);background:rgba(255,255,255,0.72);backdrop-filter:blur(20px) saturate(1.4);border-radius:var(--r);position:relative;overflow:hidden;transition:all .4s cubic-bezier(.175,.885,.32,1.15);box-shadow:var(--sh);cursor:default}
+body.dark .kpi-tile{background:rgba(42,30,23,0.72);border:1.5px solid var(--border)}
+.kpi-tile:hover{border-color:var(--gold);transform:translateY(-8px) scale(1.02);box-shadow:inset 0 1px 0 rgba(255,255,255,0.7), 0 16px 36px rgba(111,78,55,.08), var(--sh-gold)}
+.kpi-tile::after{content:attr(data-icon);position:absolute;bottom:4px;right:14px;font-size:60px;opacity:.08;line-height:1;pointer-events:none;transition:opacity .3s, transform .3s}
+.kpi-tile:hover::after{opacity:.28;animation:floatIcon 2.4s ease-in-out infinite}
+@keyframes floatIcon {
+  0%, 100%{transform:translateY(0) scale(1.1) rotate(5deg)}
+  50%{transform:translateY(-8px) scale(1.18) rotate(-6deg)}
+}
+.kpi-tag{font-size:11px;font-weight:700;letter-spacing:.02em;text-transform:none;color:var(--muted);margin-bottom:8px;font-family:'Fredoka',sans-serif}
+.kpi-num{font-family:'Fredoka',sans-serif;font-size:36px;font-weight:600;line-height:1;color:var(--gold3)}
+.kpi-num .pre{font-size:18px;color:var(--gold);vertical-align:top;margin-top:6px;display:inline-block}
+.kpi-delta{margin-top:8px;font-size:11px;font-family:'Quicksand',sans-serif;font-weight:600;display:flex;align-items:center;gap:6px}
+.up{color:#548C54}.dn{color:#C56C5A}
+.kpi-bar{position:absolute;bottom:0;left:0;right:0;height:4px;background:var(--bg4)}
+.kpi-bar-fill{height:100%;background:linear-gradient(90deg,var(--gold),var(--ember));transition:width 1.8s cubic-bezier(.4,0,.2,1)}
+.kpi-sparkline{margin-top:10px;opacity:.85}
+
+/* MUSIC BUTTON */
+.music-btn{padding:7px 16px;border-radius:50px;border:2px solid var(--border);background:var(--bg1);color:var(--gold3);font-family:'Fredoka',sans-serif;font-size:11px;font-weight:600;outline:none;cursor:default;display:flex;align-items:center;gap:6px;transition:all .3s}
+.music-btn:hover{border-color:var(--gold);background:var(--gold);color:#FFFFFF;transform:scale(1.05)}
+.music-btn.playing{animation:musicPulse 1.6s infinite alternate;background:var(--gold);color:#FFFFFF;border-color:var(--gold)}
+@keyframes musicPulse{
+  0%{box-shadow:0 0 4px rgba(181,141,109,.2)}
+  100%{box-shadow:0 0 16px rgba(181,141,109,.55)}
+}
+
+/* ALERT STRIP */
+.alert-strip{margin:0 48px 24px;display:flex;gap:10px;flex-wrap:wrap}
+.alert-chip{padding:8px 16px;border-radius:50px;font-size:11px;font-weight:600;font-family:'Quicksand',sans-serif;display:flex;align-items:center;gap:8px;border:2px solid}
+.alert-chip.warn{border-color:rgba(224,142,121,.35);color:#C84B31;background:#FDF5F3}
+.alert-chip.ok{border-color:rgba(180,195,163,.35);color:#548C54;background:#F5FAF3}
+.alert-chip.info{border-color:rgba(154,196,200,.35);color:#2A6B74;background:#F3F8F9}
+.alert-chip .dot{width:6px;height:6px;border-radius:50%;background:currentColor;animation:blink 2s infinite}
+
+/* MAIN GRID */
+.main-grid{padding:0 48px;display:grid;grid-template-columns:1fr 360px;gap:18px;margin-bottom:18px}
+.main-grid-3{padding:0 48px;display:grid;grid-template-columns:1fr 1fr 360px;gap:18px;margin-bottom:18px}
+
+/* PANEL */
+.panel{background:rgba(255,255,255,0.72);backdrop-filter:blur(20px) saturate(1.4);border:1.5px solid var(--border);border-radius:var(--r);position:relative;overflow:hidden;transition:border-color .3s,box-shadow .4s,transform .4s cubic-bezier(.175,.885,.32,1.15);box-shadow:var(--sh)}
+body.dark .panel{background:rgba(42,30,23,0.72);border:1.5px solid var(--border)}
+.panel:hover{border-color:var(--gold);box-shadow:inset 0 1px 0 rgba(255,255,255,0.7), 0 20px 40px rgba(111,78,55,.08), var(--sh-gold);transform:translateY(-6px)}
+.panel:hover .panel-title .emoji {display:inline-block;animation:bounceEmoji 0.6s ease}
+@keyframes bounceEmoji {
+  0%, 100%{transform:translateY(0) rotate(0)}
+  50%{transform:translateY(-6px) rotate(15deg)}
+}
+.panel::before{content:'';position:absolute;top:0;left:0;right:0;height:4px;background:linear-gradient(90deg,var(--gold),var(--ember),var(--gold))}
+.panel-header{padding:24px 28px 18px;border-bottom:2px dashed var(--border);display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.panel-title{font-family:'Fredoka',sans-serif;font-size:20px;font-weight:600;color:var(--gold3);display:flex;align-items:center;gap:6px}
+.panel-sub{font-size:12px;color:var(--muted);margin-top:3px;font-family:'Quicksand',sans-serif;font-weight:500}
+.panel-body{padding:24px 28px}
+.panel-tag{font-size:11px;font-weight:600;color:var(--gold2);border:2px solid var(--border);background:var(--bg2);border-radius:6px;padding:4px 10px;font-family:'Fredoka',sans-serif;white-space:nowrap}
+.panel-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+
+/* TREND */
+.panel-trend{grid-column:1;grid-row:1}
+.panel-donut{grid-column:2;grid-row:1/4}
+.panel-hourly{grid-column:1;grid-row:2}
+
+/* FILTER PILLS */
+.filter-pills{display:flex;gap:6px;flex-wrap:wrap}
+.fpill{padding:6px 14px;border-radius:50px;border:2px solid var(--border);background:var(--bg1);color:var(--muted);font-family:'Fredoka',sans-serif;font-size:11px;font-weight:500;transition:all .25s}
+.fpill:hover{border-color:var(--gold);color:var(--gold3)}
+.fpill.on{background:var(--gold);border-color:var(--gold);color:#FFFFFF;font-weight:600}
+
+/* LEGEND */
+.legend{display:flex;gap:16px;flex-wrap:wrap;padding:12px 28px;border-bottom:2px dashed var(--border)}
+.legend-item{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:600;color:var(--muted);font-family:'Fredoka',sans-serif}
+.legend-dot{width:10px;height:10px;border-radius:50%}
+
+/* BOTTOM ROW */
+.bottom-row{padding:0 48px;display:grid;grid-template-columns:1.2fr 1fr;gap:18px;margin-bottom:18px}
+.bottom-row-3{padding:0 48px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:18px;margin-bottom:18px}
+
+/* STORE COMPARISON */
+.store-list{padding:20px 28px}
+.store-item{display:block;margin-bottom:24px}
+.store-item:last-child{margin-bottom:0}
+.store-name-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.store-name{font-family:'Fredoka',sans-serif;font-size:17px;font-weight:600}
+.store-rev{font-family:'JetBrains Mono',monospace;font-size:13px;font-weight:600;color:var(--gold3)}
+.store-track{height:8px;background:var(--bg4);border-radius:6px;overflow:hidden;position:relative}
+.store-fill{height:100%;border-radius:6px;width:0%;transition:width 1.8s cubic-bezier(.4,0,.2,1) .3s;position:relative}
+.store-fill::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.35),transparent);animation:shimmer 2.5s ease-in-out infinite}
+@keyframes shimmer{0%{transform:translateX(-100%)}100%{transform:translateX(100%)}}
+.store-meta{font-size:11px;color:var(--muted);margin-top:6px;font-family:'Quicksand',sans-serif;font-weight:600}
+.store-badges{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.store-badge{padding:3px 8px;border-radius:6px;font-size:10px;font-weight:600;font-family:'Fredoka',sans-serif;border:1.5px solid var(--border);background:var(--bg3)}
+
+/* TOP PRODUCTS */
+.products-list{padding:10px 28px 20px}
+.product-row{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px dashed var(--border);transition:background .2s;border-radius:8px;position:relative}
+.product-row:last-child{border-bottom:none}
+.product-row:hover{background:rgba(181,141,109,.06);padding-left:8px;padding-right:8px;margin:0 -8px}
+.product-rank{font-family:'Fredoka',sans-serif;font-size:24px;font-weight:600;width:30px;text-align:center;flex-shrink:0;line-height:1}
+.r1{color:#E6A15C}.r2{color:#F0B782}.r3{color:#F6C8A1}.rn{color:var(--muted);font-size:16px}
+.product-info{flex:1}
+.product-name{font-size:13px;color:var(--cream);font-weight:600;line-height:1.3;font-family:'Fredoka',sans-serif}
+.product-cat{font-size:10px;color:var(--muted);margin-top:2px;font-family:'Quicksand',sans-serif;font-weight:600}
+.product-mini-bar{height:4px;background:var(--bg4);border-radius:4px;margin-top:6px;overflow:hidden;width:100%}
+.product-mini-fill{height:100%;border-radius:4px;background:linear-gradient(90deg,var(--gold),var(--gold2));transition:width 1.6s ease}
+.product-rev{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--gold3);font-weight:600;flex-shrink:0}
+
+/* CATEGORY BREAKDOWN */
+#cat-list .cat-row, #cat-list-2 .cat-row{display:flex;align-items:center;gap:10px;margin-bottom:10px;padding:8px;border-radius:8px;transition:background .2s}
+#cat-list .cat-row:hover, #cat-list-2 .cat-row:hover{background:rgba(181,141,109,.08)}
+.cat-swatch{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+.cat-label{font-size:11px;color:var(--cream);flex:1;font-family:'Fredoka',sans-serif;font-weight:500}
+.cat-pct{font-size:11px;color:var(--muted);font-family:'Quicksand',sans-serif;font-weight:600;margin-right:4px}
+.cat-val{font-size:12px;color:var(--gold3);font-family:'JetBrains Mono',monospace;font-weight:600}
+
+/* GOAL TRACKER */
+.goal-list{padding:20px 28px}
+.goal-item{margin-bottom:20px}
+.goal-item:last-child{margin-bottom:0}
+.goal-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.goal-label{font-size:13px;color:var(--cream);font-weight:600;font-family:'Fredoka',sans-serif}
+.goal-values{font-size:11px;color:var(--muted);font-family:'JetBrains Mono',monospace;font-weight:600}
+.goal-bar{height:10px;background:var(--bg4);border-radius:6px;overflow:hidden;position:relative;border:1px solid var(--border)}
+.goal-fill{height:100%;border-radius:6px;transition:width 2s cubic-bezier(.4,0,.2,1) .5s}
+.goal-fill.over{animation:overGoal .6s ease 2.1s both}
+@keyframes overGoal{0%,100%{filter:brightness(1)}50%{filter:brightness(1.2)}}
+.goal-meta{font-size:11px;color:var(--muted);margin-top:5px;font-family:'Quicksand',sans-serif;font-weight:600;display:flex;justify-content:space-between}
+
+/* WEATHER / INSIGHTS CARD */
+.insight-card{padding:16px;border-radius:12px;background:var(--bg2);border:2px solid var(--border);margin-bottom:12px;transition:all .3s}
+.insight-card:hover{border-color:var(--border2);transform:scale(1.02)}
+.insight-card:last-child{margin-bottom:0}
+.insight-icon{font-size:24px;margin-bottom:6px}
+.insight-title{font-size:13px;color:var(--cream);font-weight:700;margin-bottom:4px;font-family:'Fredoka',sans-serif}
+.insight-text{font-size:12px;color:var(--muted);line-height:1.6;font-family:'Quicksand',sans-serif;font-weight:500}
+.insight-badge{display:inline-block;padding:2px 8px;border-radius:6px;font-size:10px;font-weight:600;font-family:'Fredoka',sans-serif;margin-top:8px;border:1.5px solid var(--border);background:var(--bg1)}
+
+/* SCORECARD */
+.scorecard{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:20px 28px}
+.score-item{padding:14px;background:var(--bg2);border-radius:12px;border:2px solid var(--border);text-align:center;transition:all .3s}
+.score-item:hover{background:rgba(181,141,109,.06);border-color:var(--border2);transform:scale(1.03)}
+.score-val{font-family:'Fredoka',sans-serif;font-size:28px;font-weight:600;color:var(--gold3);line-height:1}
+.score-label{font-size:11px;color:var(--muted);font-weight:600;text-transform:none;font-family:'Fredoka',sans-serif;margin-top:6px}
+.score-delta{font-size:10px;font-weight:600;font-family:'Quicksand',sans-serif;margin-top:4px}
+
+/* MODAL */
+.modal-overlay{position:fixed;inset:0;z-index:500;background:rgba(111,78,55,.45);backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;opacity:0;visibility:hidden;transition:opacity .3s,visibility .3s}
+.modal-overlay.open{opacity:1;visibility:visible}
+.modal{background:var(--bg1);border:3px solid var(--border2);border-radius:var(--r2);padding:40px;width:90%;max-width:640px;position:relative;transform:translateY(20px);transition:transform .3s;box-shadow: 0 20px 50px rgba(111,78,55,0.15)}
+.modal-overlay.open .modal{transform:translateY(0)}
+.modal-close{position:absolute;top:20px;right:20px;background:var(--bg1);border:2px solid var(--border);color:var(--muted);width:32px;height:32px;border-radius:50%;font-size:16px;display:flex;align-items:center;justify-content:center;transition:all .3s}
+.modal-close:hover{border-color:var(--gold3);color:var(--gold3);transform:rotate(90deg)}
+.modal-title{font-family:'Fredoka',sans-serif;font-size:26px;font-weight:600;color:var(--gold3);margin-bottom:6px}
+.modal-sub{font-size:12px;color:var(--muted);margin-bottom:28px;font-family:'Quicksand',sans-serif;font-weight:600}
+
+/* TABLE */
+.data-table{width:100%;border-collapse:collapse;font-size:12px}
+.data-table th{font-family:'Fredoka',sans-serif;font-size:11px;font-weight:600;color:var(--muted);text-transform:none;padding:12px 14px;border-bottom:2px dashed var(--border);text-align:left}
+.data-table td{padding:12px 14px;border-bottom:1px solid var(--border);color:var(--cream);font-family:'Quicksand',sans-serif;font-weight:600;font-size:12px}
+.data-table tr:last-child td{border-bottom:none}
+.data-table tr:hover td{background:rgba(181,141,109,.04)}
+.data-table .num{text-align:right;color:var(--gold3);font-family:'JetBrains Mono',monospace;font-weight:600}
+.data-table .badge{padding:3px 8px;border-radius:6px;font-size:10px;font-weight:600;font-family:'Fredoka',sans-serif;border:1.5px solid}
+
+/* TABS */
+.tab-pills{display:flex;gap:6px;padding:0 28px 16px}
+.tab-pill{padding:7px 18px;border-radius:50px;border:2px solid var(--border);background:transparent;color:var(--muted);font-family:'Fredoka',sans-serif;font-size:12px;font-weight:500;transition:all .25s}
+.tab-pill.active{background:rgba(181,141,109,.15);border-color:var(--gold);color:var(--gold3);font-weight:600}
+.tab-content{display:none}
+.tab-content.active{display:block}
+
+/* COMPARE TOGGLE */
+.compare-wrap{display:flex;gap:10px;align-items:center}
+.toggle-btn{position:relative;width:44px;height:24px;border-radius:12px;background:var(--bg4);border:2px solid var(--border);transition:all .3s}
+.toggle-btn.on{background:rgba(181,141,109,.3);border-color:var(--gold)}
+.toggle-btn::after{content:'';position:absolute;width:16px;height:16px;border-radius:50%;background:var(--muted);top:2px;left:2px;transition:all .3s}
+.toggle-btn.on::after{left:22px;background:var(--gold3)}
+.toggle-label{font-size:12px;color:var(--muted);font-family:'Fredoka',sans-serif;font-weight:600}
+
+/* HEATMAP */
+.heatmap-grid{display:grid;grid-template-columns:68px repeat(7,1fr);gap:4px;padding:20px 28px}
+.heatmap-cell{height:32px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:11px;font-family:'JetBrains Mono',monospace;font-weight:600;transition:all .2s;position:relative}
+.heatmap-cell[data-val]{cursor:default}
+.heatmap-cell[data-val]:hover::after{content:attr(data-tip);position:absolute;bottom:calc(100% + 8px);left:50%;transform:translateX(-50%);background:var(--bg1);border:2px solid var(--border2);color:var(--cream);font-size:11px;padding:6px 10px;border-radius:8px;white-space:nowrap;z-index:10;pointer-events:none;box-shadow:var(--sh)}
+.heatmap-label{font-size:11px;color:var(--muted);font-family:'Fredoka',sans-serif;font-weight:500;display:flex;align-items:center;justify-content:flex-end;padding-right:8px}
+.heatmap-header{font-size:11px;color:var(--muted);font-family:'Fredoka',sans-serif;font-weight:600;display:flex;align-items:center;justify-content:center}
+
+/* FORECAST */
+.forecast-row{display:flex;gap:10px;padding:16px 28px;overflow-x:auto;scrollbar-width:none}
+.forecast-row::-webkit-scrollbar{display:none}
+.forecast-day{flex-shrink:0;width:92px;padding:14px 10px;background:var(--bg2);border-radius:12px;border:2px solid var(--border);text-align:center;transition:all .3s}
+.forecast-day.today{border-color:var(--gold);background:rgba(181,141,109,.1)}
+.forecast-day:hover{border-color:var(--border2);background:rgba(181,141,109,.06);transform:translateY(-2px)}
+.forecast-date{font-size:11px;color:var(--muted);font-family:'Fredoka',sans-serif;font-weight:600}
+.forecast-icon{font-size:24px;margin:6px 0}
+.forecast-val{font-family:'Fredoka',sans-serif;font-size:18px;font-weight:600;color:var(--gold3)}
+.forecast-label{font-size:10px;color:var(--muted);font-family:'Quicksand',sans-serif;font-weight:600}
+
+/* SCROLL REVEAL */
+.reveal{opacity:0;transform:translateY(24px);transition:opacity .7s ease,transform .7s ease}
+.reveal.shown{opacity:1;transform:none}
+
+/* NOTIF */
+.notif{position:fixed;top:80px;right:24px;z-index:400;max-width:320px;padding:14px 18px;background:var(--bg1);border:3px solid var(--border2);border-radius:var(--r);font-size:12px;color:var(--cream);box-shadow: 0 10px 30px rgba(111,78,55,.1);transform:translateX(120%);transition:transform .4s cubic-bezier(.4,0,.2,1)}
+.notif.show{transform:translateX(0)}
+.notif-title{font-weight:700;font-family:'Fredoka',sans-serif;font-size:13px;margin-bottom:4px;display:flex;align-items:center;gap:8px}
+.notif-body{color:var(--muted);font-size:12px;font-family:'Quicksand',sans-serif;font-weight:600;line-height:1.5}
+
+/* SEARCH */
+.search-bar{display:flex;align-items:center;gap:10px;background:var(--bg2);border:2px solid var(--border);border-radius:50px;padding:8px 18px;transition:border-color .3s}
+.search-bar:focus-within{border-color:var(--gold)}
+.search-bar input{background:transparent;border:none;color:var(--cream);font-family:'Fredoka',sans-serif;font-size:12px;flex:1;outline:none;width:200px}
+.search-bar input::placeholder{color:var(--muted)}
+
+/* DATE PICKER */
+.date-select{padding:6px 14px;border-radius:50px;border:2px solid var(--border);background:var(--bg1);color:var(--gold3);font-family:'Fredoka',sans-serif;font-size:11px;font-weight:600;outline:none;appearance:none;cursor:default}
+
+/* SEPARATOR / FOOTER */
+.sep{border:none;border-top:2px dashed var(--border);margin:0 48px 28px}
+footer{padding:24px 48px;display:flex;justify-content:space-between;align-items:center;border-top:2px dashed var(--border);color:var(--muted);font-size:12px;font-family:'Fredoka',sans-serif;font-weight:500}
+.footer-links{display:flex;gap:20px}
+.footer-link{color:var(--muted);font-size:12px;font-family:'Fredoka',sans-serif;transition:color .2s;cursor:default}
+.footer-link:hover{color:var(--gold3)}
+
+/* FLOATING ACTION */
+.fab{position:fixed;bottom:32px;right:32px;z-index:300;width:52px;height:52px;border-radius:50%;background:var(--gold);border:none;color:#FFFFFF;font-size:20px;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 20px rgba(181,141,109,.4);transition:all .3s;animation:fabPulse 3s ease-in-out infinite}
+.fab:hover{transform:scale(1.1);box-shadow:0 8px 32px rgba(111,78,55,.3)}
+@keyframes fabPulse{0%,100%{box-shadow:0 6px 20px rgba(181,141,109,.4)}50%{box-shadow:0 6px 32px rgba(181,141,109,.6)}}
+.fab-menu{position:fixed;bottom:96px;right:32px;z-index:300;display:flex;flex-direction:column;gap:8px;align-items:flex-end;opacity:0;visibility:hidden;transition:all .3s}
+.fab-menu.open{opacity:1;visibility:visible}
+.fab-item{display:flex;align-items:center;gap:10px;background:var(--bg1);border:2px solid var(--border2);border-radius:50px;padding:10px 16px;font-size:12px;font-weight:600;color:var(--cream);transition:all .3s;white-space:nowrap;font-family:'Fredoka',sans-serif;box-shadow:var(--sh)}
+.fab-item:hover{border-color:var(--gold);color:var(--gold3);transform:translateX(-4px)}
+.fab-item .fi{font-size:14px}
+
+/* ═══ DATA MANAGER ═══ */
+.dm-toolbar{display:flex;align-items:center;gap:10px;padding:20px 48px 0;flex-wrap:wrap}
+.dm-search{display:flex;align-items:center;gap:10px;background:var(--bg1);border:2px solid var(--border);border-radius:50px;padding:9px 18px;flex:1;min-width:220px;max-width:380px;transition:border-color .3s}
+.dm-search:focus-within{border-color:var(--gold)}
+.dm-search input{background:transparent;border:none;color:var(--cream);font-family:'Fredoka',sans-serif;font-size:12px;width:100%;outline:none}
+.dm-search input::placeholder{color:var(--muted)}
+.dm-select{padding:9px 14px;border-radius:50px;border:2px solid var(--border);background:var(--bg1);color:var(--cream);font-family:'Fredoka',sans-serif;font-size:12px;font-weight:500;outline:none}
+.dm-select option{background:var(--bg1);color:var(--cream)}
+.dm-btn{padding:9px 20px;border-radius:50px;border:2px solid;font-family:'Fredoka',sans-serif;font-size:12px;font-weight:600;transition:all .25s;white-space:nowrap}
+.dm-btn-add{background:#F5FAF3;border-color:rgba(180,195,163,.5);color:#548C54}
+.dm-btn-add:hover{background:#EAF3E7;border-color:#548C54}
+.dm-btn-del{background:#FDF5F3;border-color:rgba(224,142,121,.5);color:#C56C5A}
+.dm-btn-del:hover{background:#FCEBE7;border-color:#C56C5A}
+.dm-btn-csv{background:#F3F8F9;border-color:rgba(154,196,200,.5);color:#2A6B74}
+.dm-btn-csv:hover{background:#E7F2F3;border-color:#2A6B74}
+.dm-btn-exp{background:var(--bg2);border-color:var(--border);color:var(--gold3)}
+.dm-btn-exp:hover{background:var(--bg4);border-color:var(--gold3)}
+.dm-stats{margin-left:auto;font-family:'Fredoka',sans-serif;font-size:12px;font-weight:600;color:var(--muted);display:flex;gap:16px;align-items:center;white-space:nowrap}
+.dm-stats span{color:var(--gold3)}
+
+.dm-table-wrap{margin:16px 48px 0;border:3px solid var(--border);border-radius:var(--r);overflow:hidden;background:var(--bg1);box-shadow:var(--sh)}
+.dm-table-head{display:grid;grid-template-columns:60px 80px 90px 80px 120px 160px 80px 100px 160px 180px 180px 60px;background:var(--bg2);border-bottom:2px dashed var(--border);position:sticky;top:0;z-index:5}
+.dm-th{padding:12px 10px;font-family:'Fredoka',sans-serif;font-size:11px;font-weight:600;color:var(--muted);text-transform:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;gap:4px}
+.dm-th.sortable{cursor:default;transition:color .2s}
+.dm-th.sortable:hover{color:var(--gold3)}
+.dm-th.asc::after{content:'↑';color:var(--gold3)}
+.dm-th.desc::after{content:'↓';color:var(--gold3)}
+
+.dm-virtual-viewport{height:520px;overflow-y:auto;overflow-x:hidden;scrollbar-width:thin;scrollbar-color:rgba(181,141,109,.2) transparent}
+.dm-virtual-viewport::-webkit-scrollbar{width:6px}
+.dm-virtual-viewport::-webkit-scrollbar-thumb{background:rgba(181,141,109,.3);border-radius:3px}
+.dm-virtual-inner{position:relative}
+.dm-row-container{position:absolute;top:0;left:0;right:0}
+
+.dm-row{display:grid;grid-template-columns:60px 80px 90px 80px 120px 160px 80px 100px 160px 180px 180px 60px;border-bottom:1px solid rgba(181,141,109,.1);transition:background .15s;align-items:center;background:var(--bg1)}
+.dm-row:hover{background:rgba(181,141,109,.04)}
+.dm-row.selected{background:rgba(181,141,109,.08);border-left:4px solid var(--gold)}
+.dm-cell{padding:10px 10px;font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--cream);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dm-cell.num{color:var(--gold3);font-weight:600}
+.dm-cell.cat-badge{padding:3px 8px;border-radius:6px;font-size:10px;font-weight:600;font-family:'Fredoka',sans-serif;border:1.5px solid var(--border);display:inline-block;background:var(--bg3)}
+.dm-cell-wrap{padding:6px 10px;display:flex;align-items:center}
+.dm-row-cb{width:16px;height:16px;accent-color:var(--gold);cursor:default}
+.dm-row-del{width:26px;height:26px;border-radius:50%;border:1.5px solid rgba(224,142,121,.3);background:#FDF5F3;color:#C56C5A;font-size:13px;display:flex;align-items:center;justify-content:center;transition:all .2s;cursor:default}
+.dm-row-del:hover{background:#FCEBE7;border-color:#C56C5A;transform:scale(1.1)}
+
+/* ADD FORM MODAL */
+.add-modal-overlay{position:fixed;inset:0;z-index:600;background:rgba(111,78,55,.45);backdrop-filter:blur(10px);display:flex;align-items:center;justify-content:center;opacity:0;visibility:hidden;transition:opacity .3s,visibility .3s}
+.add-modal-overlay.open{opacity:1;visibility:visible}
+.add-modal{background:var(--bg1);border:3px solid var(--border2);border-radius:var(--r2);padding:36px 40px;width:90%;max-width:580px;position:relative;box-shadow:0 20px 50px rgba(111,78,55,0.15)}
+.add-modal-title{font-family:'Fredoka',sans-serif;font-size:26px;font-weight:600;color:var(--gold3);margin-bottom:4px}
+.add-modal-sub{font-size:11px;color:var(--muted);margin-bottom:28px;font-family:'Quicksand',sans-serif;font-weight:600}
+.add-form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.add-form-field{display:flex;flex-direction:column;gap:6px}
+.add-form-field label{font-size:11px;font-weight:600;color:var(--muted);text-transform:none;font-family:'Fredoka',sans-serif}
+.add-form-field input,.add-form-field select{background:var(--bg2);border:2px solid var(--border);border-radius:8px;padding:10px 14px;color:var(--cream);font-family:'Quicksand',sans-serif;font-weight:600;font-size:12px;outline:none;transition:border-color .25s;width:100%}
+.add-form-field input:focus,.add-form-field select:focus{border-color:var(--gold)}
+.add-form-field select option{background:var(--bg1)}
+.add-form-actions{margin-top:22px;display:flex;gap:10px;justify-content:flex-end}
+.add-modal-close{position:absolute;top:18px;right:18px;background:var(--bg1);border:2px solid var(--border);color:var(--muted);width:30px;height:30px;border-radius:50%;font-size:15px;display:flex;align-items:center;justify-content:center;transition:all .3s}
+.add-modal-close:hover{border-color:var(--gold3);color:var(--gold3);transform:rotate(90deg)}
+
+/* UPLOAD ZONE */
+.upload-zone{border:2.5px dashed var(--border2);border-radius:var(--r);padding:32px;text-align:center;background:var(--bg2);transition:all .3s;margin:0 48px 16px;cursor:default}
+.upload-zone:hover,.upload-zone.drag{border-color:var(--gold);background:rgba(181,141,109,.04);transform:scale(1.01)}
+.upload-zone-icon{font-size:36px;margin-bottom:10px}
+.upload-zone-text{font-family:'Fredoka',sans-serif;font-size:18px;font-weight:600;color:var(--gold3);margin-bottom:4px}
+.upload-zone-sub{font-size:11px;color:var(--muted);font-family:'Quicksand',sans-serif;font-weight:600}
+
+.dm-pagination{display:flex;align-items:center;justify-content:space-between;padding:12px 48px 28px;font-family:'Quicksand',sans-serif;font-size:12px;color:var(--muted)}
+
+/* RESPONSIVE */
+@media(max-width:1280px){
+  .main-grid,.main-grid-3{grid-template-columns:1fr;padding:0 24px}
+  .panel-donut{grid-column:1;grid-row:3}
+  .bottom-row,.bottom-row-3{grid-template-columns:1fr;padding:0 24px}
+  .kpi-strip{grid-template-columns:repeat(3,1fr);margin:0 24px 40px}
+  .hero,nav,footer{padding-left:24px;padding-right:24px}
+  .alert-strip,.sep{margin-left:24px;margin-right:24px}
+}
+@media(max-width:768px){
+  .kpi-strip{grid-template-columns:1fr 1fr}
+  .hero{grid-template-columns:1fr}
+  .hero-stats{border-left:none;border-top:2px dashed var(--border);padding-left:0;padding-top:24px;flex-direction:row;flex-wrap:wrap}
+  .nav-tabs{display:none}
+  .scorecard{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<audio id="bg-music" loop preload="none">
+  <source src="https://assets.mixkit.co/music/preview/mixkit-lofi-chill-1603.mp3" type="audio/mpeg">
+  <source src="https://stream.zeno.fm/f3bthtjej0duv" type="audio/mpeg">
+  <source src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3" type="audio/mpeg">
+</audio>
+
+<div id="cursor-dot"></div>
+<div id="cursor-ring"></div>
+
+<!-- LOADER -->
+<div id="loader">
+  <div class="cute-cup-loader">
+    <div class="steam steam-1"></div>
+    <div class="steam steam-2"></div>
+    <div class="steam steam-3"></div>
+    <div class="eye eye-left"></div>
+    <div class="eye eye-right"></div>
+    <div class="smile"></div>
+  </div>
+  <div class="loader-brand">Cute Brew°</div>
+  <div class="loader-sub">Menyiram data kopi segar... 🥛☕</div>
+  <div class="loader-bar-wrap"><div class="loader-bar-fill"></div></div>
+  <div class="loader-steps" id="loader-step">Menyiapkan biji kopi pilihan... ☕</div>
+</div>
+
+<!-- NOTIFICATION -->
+<div class="notif" id="notif">
+  <div class="notif-title" id="notif-title">🔔 Pemberitahuan</div>
+  <div class="notif-body" id="notif-body">Pesan notifikasi</div>
+</div>
+
+<!-- FAB -->
+<button class="fab" id="fab-btn" title="Menu Cepat" onclick="toggleFab()">⚡</button>
+<div class="fab-menu" id="fab-menu">
+  <div class="fab-item" onclick="exportData()"><span class="fi">📥</span> Ekspor Laporan</div>
+  <div class="fab-item" onclick="showModal('detail-modal')"><span class="fi">📊</span> Lihat Detail Data</div>
+  <div class="fab-item" onclick="refreshDashboard()"><span class="fi">🔄</span> Segarkan Data</div>
+  <div class="fab-item" onclick="toggleTheme()"><span class="fi">🌙</span> Ganti Tema</div>
+</div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="detail-modal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('detail-modal')">✕</button>
+    <div class="modal-title">Data Lengkap Produk</div>
+    <div class="modal-sub">Semua produk diurutkan berdasarkan total pendapatan · Januari — Juni 2023</div>
+    <div style="overflow-x:auto">
+      <table class="data-table" id="modal-table">
+        <thead><tr>
+          <th>#</th><th>Produk</th><th>Kategori</th>
+          <th style="text-align:right">Pendapatan</th>
+          <th style="text-align:right">Transaksi</th>
+        </tr></thead>
+        <tbody id="modal-tbody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- AMBIENT GLOW -->
+<div class="ambient ambient-1"></div>
+<div class="ambient ambient-2"></div>
+<div class="ambient ambient-3"></div>
+<div class="ambient ambient-4"></div>
+<canvas id="particles-canvas"></canvas>
+
+<div class="page">
+
+<!-- NAV -->
+<nav id="main-nav">
+  <div class="nav-logo">Cute Brew🐾<sup>°</sup></div>
+  <div class="nav-tabs">
+    <button class="nav-tab active" onclick="switchTab('overview',this)">Ikhtisar ☕</button>
+    <button class="nav-tab" onclick="switchTab('locations',this)">Lokasi 📍</button>
+    <button class="nav-tab" onclick="switchTab('products',this)">Menu 🍰</button>
+    <button class="nav-tab" onclick="switchTab('analytics',this)">Analitik 📊</button>
+    <button class="nav-tab" onclick="switchTab('data',this)">📋 Data Transaksi</button>
+  </div>
+  <div class="nav-right">
+    <div class="search-bar">
+      <span style="color:var(--muted);font-size:13px">🔍</span>
+      <input type="text" placeholder="Cari menu, lokasi..." id="search-input" oninput="handleSearch(this.value)">
+    </div>
+    <select class="date-select" onchange="changePeriod(this.value)">
+      <option value="6m">JAN — JUN 2023</option>
+      <option value="q1">Q1 2023</option>
+      <option value="q2">Q2 2023</option>
+      <option value="jan">Jan 2023</option>
+    </select>
+    <button class="nav-icon-btn" title="Unduh Laporan" onclick="exportData()">📥</button>
+    <button class="nav-icon-btn" title="Notifikasi" onclick="showRandomNotif()">🔔</button>
+    <button class="music-btn" id="music-btn" onclick="toggleMusic()" title="Putar Musik Lofi Cafe">🎵 Putar Lofi</button>
+    <div class="nav-badge" id="live-time">--:--</div>
+    <div class="nav-dot" title="Data langsung"></div>
+  </div>
+</nav>
+
+<!-- ═══ IKHTISAR ═══ -->
+<div class="section-view active" id="tab-overview">
+
+  <!-- HERO -->
+  <section class="hero reveal">
+    <div>
+      <div class="hero-eyebrow">Kedai Kopi Ceria · Analisis Penjualan</div>
+      <h1 class="hero-title">Setiap cangkir,<br><em>penuh kehangatan,</em><br>setiap cerita. 🐾☕</h1>
+      <p class="hero-desc">Enam bulan catatan penjualan manis dari tiga lokasi cabang NYC kami — dirangkum dalam visualisasi bernuansa coklat susu hangat khusus untuk Anda.</p>
+      <div class="hero-cta-row">
+        <button class="btn-primary" onclick="showModal('detail-modal')">Lihat Semua Data 📋</button>
+        <button class="btn-ghost" onclick="exportData()">📥 Ekspor Laporan CSV</button>
+      </div>
+    </div>
+    <div class="hero-stats">
+      <div>
+        <div class="hero-stat-label">☕ Jam Sibuk</div>
+        <div class="hero-stat-value"><span class="unit">10</span> PAGI</div>
+      </div>
+      <div>
+        <div class="hero-stat-label">📍 Cabang Aktif</div>
+        <div class="hero-stat-value">3 <span class="unit">NYC</span></div>
+      </div>
+      <div>
+        <div class="hero-stat-label">🏆 Menu Favorit</div>
+        <div class="hero-stat-value" style="font-size:26px;line-height:1.2">Kopi</div>
+      </div>
+      <div>
+        <div class="hero-stat-label">📈 Pertumbuhan</div>
+        <div class="hero-stat-value" style="font-size:30px">+104<span class="unit">%</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TICKER -->
+  <div class="ticker-wrap">
+    <div class="ticker-inner" id="ticker-content">
+      <span class="ticker-item">☕ Total Pendapatan <strong style="color:var(--gold)">$698.812</strong> <span class="sep-dot">·</span></span>
+      <span class="ticker-item">📦 Total Transaksi <strong style="color:var(--gold)">149.116</strong> <span class="sep-dot">·</span></span>
+      <span class="ticker-item">🏆 Produk #1 <span class="up">Sustainably Grown Organic Lg</span> <span class="sep-dot">·</span></span>
+      <span class="ticker-item">📍 Lokasi Terbaik <span class="up">Hell's Kitchen $236.511</span> <span class="sep-dot">·</span></span>
+      <span class="ticker-item">⏰ Puncak Harian <span class="up">10 PAGI — 18.545 transaksi</span> <span class="sep-dot">·</span></span>
+      <span class="ticker-item">📈 Pertumbuhan MoM <span class="up">+18% rata-rata</span> <span class="sep-dot">·</span></span>
+      <span class="ticker-item">💰 Nilai Order Rata-rata <span class="up">$4,69</span> <span class="sep-dot">·</span></span>
+      <span class="ticker-item">☕ Total Pendapatan <strong style="color:var(--gold)">$698.812</strong> <span class="sep-dot">·</span></span>
+      <span class="ticker-item">📦 Total Transaksi <strong style="color:var(--gold)">149.116</strong> <span class="sep-dot">·</span></span>
+      <span class="ticker-item">🏆 Produk #1 <span class="up">Sustainably Grown Organic Lg</span> <span class="sep-dot">·</span></span>
+      <span class="ticker-item">📍 Lokasi Terbaik <span class="up">Hell's Kitchen $236.511</span> <span class="sep-dot">·</span></span>
+      <span class="ticker-item">⏰ Puncak Harian <span class="up">10 PAGI — 18.545 transaksi</span> <span class="sep-dot">·</span></span>
+      <span class="ticker-item">📈 Pertumbuhan MoM <span class="up">+18% rata-rata</span> <span class="sep-dot">·</span></span>
+      <span class="ticker-item">💰 Nilai Order Rata-rata <span class="up">$4,69</span> <span class="sep-dot">·</span></span>
+    </div>
+  </div>
+
+  <!-- ALERT STRIP -->
+  <div class="alert-strip reveal">
+    <div class="alert-chip ok"><span class="dot"></span>Jun 2023 adalah bulan terbaik — $56.957 di Hell's Kitchen</div>
+    <div class="alert-chip warn"><span class="dot"></span>Pendapatan Jan terendah — perlu strategi promosi musim dingin</div>
+    <div class="alert-chip info"><span class="dot"></span>3 lokasi tumbuh merata — target Q3 terlihat realistis</div>
+    <div class="alert-chip ok"><span class="dot"></span>Kopi berkontribusi 38,6% dari total pendapatan</div>
+  </div>
+
+  <!-- KPI STRIP -->
+  <div class="kpi-strip reveal">
+    <div class="kpi-tile" data-icon="💰">
+      <div class="kpi-tag">Total Pendapatan</div>
+      <div class="kpi-num"><span class="pre">$</span><span id="k-rev">0</span></div>
+      <div class="kpi-delta up">↑ 104% pertumbuhan Jan → Jun</div>
+      <canvas class="kpi-sparkline" id="spark-rev" height="32"></canvas>
+      <div class="kpi-bar"><div class="kpi-bar-fill" id="kpi-bar-rev" style="width:0%"></div></div>
+    </div>
+    <div class="kpi-tile" data-icon="🧾">
+      <div class="kpi-tag">Total Transaksi</div>
+      <div class="kpi-num"><span id="k-txn">0</span></div>
+      <div class="kpi-delta up">↑ Selama 6 bulan</div>
+      <canvas class="kpi-sparkline" id="spark-txn" height="32"></canvas>
+      <div class="kpi-bar"><div class="kpi-bar-fill" id="kpi-bar-txn" style="width:0%"></div></div>
+    </div>
+    <div class="kpi-tile" data-icon="📦">
+      <div class="kpi-tag">Item Terjual</div>
+      <div class="kpi-num"><span id="k-items">0</span></div>
+      <div class="kpi-delta up">↑ 9 kategori produk</div>
+      <canvas class="kpi-sparkline" id="spark-items" height="32"></canvas>
+      <div class="kpi-bar"><div class="kpi-bar-fill" id="kpi-bar-items" style="width:0%"></div></div>
+    </div>
+    <div class="kpi-tile" data-icon="🎯">
+      <div class="kpi-tag">Nilai Order Rata-rata</div>
+      <div class="kpi-num"><span class="pre">$</span><span id="k-aov">0</span></div>
+      <div class="kpi-delta up">↑ Per transaksi</div>
+      <canvas class="kpi-sparkline" id="spark-aov" height="32"></canvas>
+      <div class="kpi-bar"><div class="kpi-bar-fill" id="kpi-bar-aov" style="width:0%"></div></div>
+    </div>
+    <div class="kpi-tile" data-icon="🏪">
+      <div class="kpi-tag">Produk Unik</div>
+      <div class="kpi-num"><span id="k-prods">0</span></div>
+      <div class="kpi-delta up">↑ Pada katalog aktif</div>
+      <canvas class="kpi-sparkline" id="spark-prods" height="32"></canvas>
+      <div class="kpi-bar"><div class="kpi-bar-fill" id="kpi-bar-prods" style="width:0%"></div></div>
+    </div>
+  </div>
+
+  <!-- MAIN GRID -->
+  <div class="main-grid">
+    <!-- TREND PANEL -->
+    <div class="panel panel-trend reveal">
+      <div class="panel-header">
+        <div>
+          <div class="panel-title">Tren Pendapatan <span class="emoji">📈</span></div>
+          <div class="panel-sub">Kinerja bulanan di semua lokasi</div>
+        </div>
+        <div class="panel-actions">
+          <div class="panel-tag">TAMPILAN 6 BULAN</div>
+          <div class="filter-pills" id="trend-filter">
+            <button class="fpill on" onclick="filterTrend('all',this)">Semua</button>
+            <button class="fpill" onclick="filterTrend('Astoria',this)">Astoria</button>
+            <button class="fpill" onclick="filterTrend('hells',this)">Hell's Kitchen</button>
+            <button class="fpill" onclick="filterTrend('lower',this)">Lower Manhattan</button>
+          </div>
+          <button class="fpill" onclick="toggleChartType()" id="chart-type-btn">Area</button>
+        </div>
+      </div>
+      <div class="legend">
+        <div class="legend-item"><div class="legend-dot" style="background:#E08E79"></div>Astoria</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#E6A15C"></div>Hell's Kitchen</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#9AC4C8"></div>Lower Manhattan</div>
+      </div>
+      <div class="panel-body" style="padding-top:14px">
+        <canvas id="chartTrend" height="110"></canvas>
+      </div>
+    </div>
+
+    <!-- DONUT PANEL -->
+    <div class="panel panel-donut reveal">
+      <div class="panel-header">
+        <div>
+          <div class="panel-title">Komposisi Kategori <span class="emoji">🍩</span></div>
+          <div class="panel-sub">Pendapatan per jenis produk</div>
+        </div>
+        <div class="panel-tag">9 KATEGORI</div>
+      </div>
+      <div class="panel-body">
+        <canvas id="chartDonut" height="210"></canvas>
+        <div style="margin-top:16px" id="cat-list"></div>
+      </div>
+    </div>
+
+    <!-- HOURLY PANEL -->
+    <div class="panel panel-hourly reveal">
+      <div class="panel-header">
+        <div>
+          <div class="panel-title">Traffic Per Jam <span class="emoji">⏰</span></div>
+          <div class="panel-sub">Volume transaksi berdasarkan jam</div>
+        </div>
+        <div class="panel-actions">
+          <div class="panel-tag">PUNCAK 10 PAGI</div>
+          <div class="filter-pills">
+            <button class="fpill on" onclick="filterHourly('txn',this)">Transaksi</button>
+            <button class="fpill" onclick="filterHourly('rev',this)">Estimasi Pendapatan</button>
+          </div>
+        </div>
+      </div>
+      <div class="panel-body" style="padding-top:14px">
+        <canvas id="chartHourly" height="90"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- BOTTOM ROW 1 -->
+  <div class="bottom-row">
+    <!-- STORE COMPARISON -->
+    <div class="panel reveal">
+      <div class="panel-header">
+        <div>
+          <div class="panel-title">Perbandingan Lokasi <span class="emoji">📍</span></div>
+          <div class="panel-sub">Pendapatan, transaksi & pertumbuhan tiap lokasi</div>
+        </div>
+        <div class="panel-actions">
+          <div class="panel-tag">3 LOKASI</div>
+          <button class="fpill" onclick="showModal('detail-modal')">Detail</button>
+        </div>
+      </div>
+      <div class="store-list">
+        <div class="store-item">
+          <div class="store-name-row">
+            <span class="store-name" style="color:#E6A15C">Hell's Kitchen 🍳</span>
+            <span class="store-rev">$236.511</span>
+          </div>
+          <div class="store-track"><div class="store-fill" style="background:linear-gradient(90deg,#E6A15C,#F0B782)" data-w="100%"></div></div>
+          <div class="store-meta">50.735 transaksi · #1 pendapatan 🏆</div>
+          <div class="store-badges">
+            <span class="store-badge" style="color:var(--sage);border-color:rgba(180,195,163,.4)">+104% Jan→Jun</span>
+            <span class="store-badge" style="color:var(--gold);border-color:var(--border2)">Teratas Keseluruhan ✨</span>
+          </div>
+        </div>
+        <div class="store-item">
+          <div class="store-name-row">
+            <span class="store-name" style="color:#E08E79">Astoria 🌸</span>
+            <span class="store-rev">$232.244</span>
+          </div>
+          <div class="store-track"><div class="store-fill" style="background:linear-gradient(90deg,#E08E79,#ECC6C0)" data-w="98.2%"></div></div>
+          <div class="store-meta">50.599 transaksi · #2 pendapatan ☕</div>
+          <div class="store-badges">
+            <span class="store-badge" style="color:var(--sage);border-color:rgba(180,195,163,.4)">+102% Jan→Jun</span>
+            <span class="store-badge" style="color:var(--teal);border-color:rgba(154,196,200,.4)">Konsisten Ramai ⭐</span>
+          </div>
+        </div>
+        <div class="store-item" style="margin-bottom:0">
+          <div class="store-name-row">
+            <span class="store-name" style="color:#9AC4C8">Lower Manhattan 🍵</span>
+            <span class="store-rev">$230.057</span>
+          </div>
+          <div class="store-track"><div class="store-fill" style="background:linear-gradient(90deg,#9AC4C8,#C7CEEA)" data-w="97.3%"></div></div>
+          <div class="store-meta">47.782 transaksi · #3 pendapatan 🥐</div>
+          <div class="store-badges">
+            <span class="store-badge" style="color:var(--sage);border-color:rgba(180,195,163,.4)">+105% Jan→Jun</span>
+            <span class="store-badge" style="color:var(--plum);border-color:rgba(197,163,195,.4)">AOV Tertinggi 💰</span>
+          </div>
+        </div>
+        <div style="margin-top:28px;border-top:1px solid var(--border);padding-top:20px">
+          <canvas id="chartStoreMonthly" height="120"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- TOP PRODUCTS -->
+    <div class="panel reveal">
+      <div class="panel-header">
+        <div>
+          <div class="panel-title">Produk Teratas <span class="emoji">🏆</span></div>
+          <div class="panel-sub">Diurutkan berdasarkan total pendapatan</div>
+        </div>
+        <div class="panel-actions">
+          <div class="panel-tag">TOP 10</div>
+          <button class="fpill on" onclick="sortProducts('rev',this)">Pendapatan</button>
+          <button class="fpill" onclick="sortProducts('name',this)">Nama</button>
+        </div>
+      </div>
+      <div class="products-list" id="products-list"></div>
+    </div>
+  </div>
+
+  <!-- BOTTOM ROW 2: Scorecard + Goal + Insights -->
+  <div class="bottom-row-3">
+    <!-- SCORECARD -->
+    <div class="panel reveal">
+      <div class="panel-header">
+        <div>
+          <div class="panel-title">Kartu Skor <span class="emoji">🎯</span></div>
+          <div class="panel-sub">Metrik kinerja utama</div>
+        </div>
+        <div class="panel-tag">RINGKASAN</div>
+      </div>
+      <div class="scorecard">
+        <div class="score-item">
+          <div class="score-val">38.6%</div>
+          <div class="score-label">Kopi</div>
+          <div class="score-delta up">↑ Kategori #1</div>
+        </div>
+        <div class="score-item">
+          <div class="score-val">$4.69</div>
+          <div class="score-label">AOV</div>
+          <div class="score-delta up">↑ Per Transaksi</div>
+        </div>
+        <div class="score-item">
+          <div class="score-val">1.43</div>
+          <div class="score-label">Item/Order</div>
+          <div class="score-delta" style="color:var(--teal)">→ Stabil</div>
+        </div>
+        <div class="score-item">
+          <div class="score-val">24.9K</div>
+          <div class="score-label">Txn/Bln</div>
+          <div class="score-delta up">↑ Rata-rata</div>
+        </div>
+        <div class="score-item">
+          <div class="score-val">$116K</div>
+          <div class="score-label">Rev/Bln</div>
+          <div class="score-delta up">↑ Rata-rata</div>
+        </div>
+        <div class="score-item">
+          <div class="score-val">9</div>
+          <div class="score-label">Kategori</div>
+          <div class="score-delta" style="color:var(--teal)">→ Aktif</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- GOAL TRACKER -->
+    <div class="panel reveal">
+      <div class="panel-header">
+        <div>
+          <div class="panel-title">Target & Pencapaian <span class="emoji">🚀</span></div>
+          <div class="panel-sub">Progres terhadap target tahunan</div>
+        </div>
+        <div class="panel-tag">H1 2023</div>
+      </div>
+      <div class="goal-list">
+        <div class="goal-item">
+          <div class="goal-header">
+            <span class="goal-label">Pendapatan Tahunan</span>
+            <span class="goal-values">$698.812 / $1.200.000</span>
+          </div>
+          <div class="goal-bar"><div class="goal-fill" style="width:0%;background:linear-gradient(90deg,var(--gold),var(--gold2))" data-target="58.2"></div></div>
+          <div class="goal-meta"><span>58.2% tercapai</span><span>Sisa $501.188</span></div>
+        </div>
+        <div class="goal-item">
+          <div class="goal-header">
+            <span class="goal-label">Target Transaksi</span>
+            <span class="goal-values">149.116 / 250.000</span>
+          </div>
+          <div class="goal-bar"><div class="goal-fill" style="width:0%;background:linear-gradient(90deg,var(--ember),#f0905d)" data-target="59.6"></div></div>
+          <div class="goal-meta"><span>59.6% tercapai</span><span>Sisa 100.884</span></div>
+        </div>
+        <div class="goal-item">
+          <div class="goal-header">
+            <span class="goal-label">Kepuasan Pelanggan</span>
+            <span class="goal-values">4.7 / 5.0</span>
+          </div>
+          <div class="goal-bar"><div class="goal-fill" style="width:0%;background:linear-gradient(90deg,var(--sage),#a0d4a0)" data-target="94"></div></div>
+          <div class="goal-meta"><span>94% skor</span><span class="up">Melampaui target!</span></div>
+        </div>
+        <div class="goal-item">
+          <div class="goal-header">
+            <span class="goal-label">Ekspansi Menu</span>
+            <span class="goal-values">9 / 12 kategori</span>
+          </div>
+          <div class="goal-bar"><div class="goal-fill" style="width:0%;background:linear-gradient(90deg,var(--teal),#7dc8d4)" data-target="75"></div></div>
+          <div class="goal-meta"><span>75% tercapai</span><span>3 kategori baru direncanakan</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- AI INSIGHTS -->
+    <div class="panel reveal">
+      <div class="panel-header">
+        <div>
+          <div class="panel-title">Wawasan AI <span class="emoji">💡</span></div>
+          <div class="panel-sub">Rekomendasi berbasis data</div>
+        </div>
+        <div class="panel-tag">AI · 4 TIPS</div>
+      </div>
+      <div class="panel-body" style="padding-top:16px">
+        <div class="insight-card">
+          <div class="insight-icon">🚀</div>
+          <div class="insight-title">Momentum Terkuat di Q2</div>
+          <div class="insight-text">Pendapatan melonjak 82% dari Q1 ke Q2. Pertahankan momentum dengan promo musim panas dan menu minuman dingin.</div>
+          <span class="insight-badge" style="color:var(--sage);border-color:rgba(122,170,122,.3)">Peluang Tinggi</span>
+        </div>
+        <div class="insight-card">
+          <div class="insight-icon">⏰</div>
+          <div class="insight-title">Optimasi Jam 8–10 Pagi</div>
+          <div class="insight-text">Window pagi menghasilkan 22% pendapatan harian. Strategi pre-order atau loyalty stamp bisa meningkatkan 15–20% lebih.</div>
+          <span class="insight-badge" style="color:var(--gold);border-color:var(--border2)">Aksi Segera</span>
+        </div>
+        <div class="insight-card">
+          <div class="insight-icon">📦</div>
+          <div class="insight-title">Cross-sell Bakery & Kopi</div>
+          <div class="insight-text">Bakery adalah kategori #3 ($82K) namun jarang dibeli bersamaan kopi. Bundle "kopi + roti" bisa dorong AOV +$1.2.</div>
+          <span class="insight-badge" style="color:var(--teal);border-color:rgba(74,155,168,.3)">Strategi Mudah</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- HEATMAP ROW -->
+  <div style="padding:0 48px;margin-bottom:18px">
+    <div class="panel reveal">
+      <div class="panel-header">
+        <div>
+          <div class="panel-title">Heatmap Penjualan Mingguan <span class="emoji">🔥</span></div>
+          <div class="panel-sub">Volume transaksi per jam × per hari</div>
+        </div>
+        <div class="panel-tag">POLA MINGGUAN</div>
+      </div>
+      <div id="heatmap-container"></div>
+    </div>
+  </div>
+
+  <!-- FORECAST ROW -->
+  <div style="padding:0 48px;margin-bottom:18px">
+    <div class="panel reveal">
+      <div class="panel-header">
+        <div>
+          <div class="panel-title">Prakiraan Pendapatan <span class="emoji">🔮</span></div>
+          <div class="panel-sub">Proyeksi 7 hari ke depan berdasarkan tren historis</div>
+        </div>
+        <div class="panel-actions">
+          <div class="panel-tag">PROYEKSI AI</div>
+          <button class="fpill on" onclick="switchForecast('daily',this)">Harian</button>
+          <button class="fpill" onclick="switchForecast('weekly',this)">Mingguan</button>
+        </div>
+      </div>
+      <div class="forecast-row" id="forecast-row"></div>
+    </div>
+  </div>
+
+</div><!-- /tab-overview -->
+
+<!-- ═══ LOKASI ═══ -->
+<div class="section-view" id="tab-locations">
+  <section class="hero reveal" style="padding-top:50px">
+    <div>
+      <div class="hero-eyebrow">Analisis Lokasi · 3 Cabang NYC</div>
+      <h1 class="hero-title">Tiga <em>lokasi,</em><br>satu visi.</h1>
+      <p class="hero-desc">Perbandingan mendalam kinerja tiap cabang — dari pendapatan bulanan hingga profil pelanggan per waktu.</p>
+    </div>
+    <div class="hero-stats">
+      <div><div class="hero-stat-label">Total Cabang</div><div class="hero-stat-value">3 <span class="unit">NYC</span></div></div>
+      <div><div class="hero-stat-label">Selisih Teratas vs Terbawah</div><div class="hero-stat-value">$6<span class="unit">K</span></div></div>
+    </div>
+  </section>
+
+  <div style="padding:0 48px;margin-bottom:18px;display:grid;grid-template-columns:1fr 1fr;gap:18px">
+    <!-- RADAR -->
+    <div class="panel reveal">
+      <div class="panel-header">
+        <div><div class="panel-title">Profil Radar Lokasi <span class="emoji">🕸️</span></div><div class="panel-sub">Perbandingan multi-dimensi</div></div>
+        <div class="panel-tag">RADAR</div>
+      </div>
+      <div class="panel-body"><canvas id="chartRadar" height="240"></canvas></div>
+    </div>
+    <!-- MONTHLY GROUPED -->
+    <div class="panel reveal">
+      <div class="panel-header">
+        <div><div class="panel-title">Pendapatan Bulanan per Cabang <span class="emoji">📊</span></div><div class="panel-sub">Perbandingan 6 bulan</div></div>
+        <div class="panel-tag">BULANAN</div>
+      </div>
+      <div class="panel-body"><canvas id="chartLocMonthly" height="240"></canvas></div>
+    </div>
+  </div>
+
+  <!-- LOC STATS TABLE -->
+  <div style="padding:0 48px;margin-bottom:18px">
+    <div class="panel reveal">
+      <div class="panel-header">
+        <div><div class="panel-title">Tabel Statistik Cabang <span class="emoji">📋</span></div><div class="panel-sub">Semua metrik per lokasi</div></div>
+        <div class="panel-tag">LENGKAP</div>
+      </div>
+      <div style="overflow-x:auto;padding:0 28px 24px">
+        <table class="data-table">
+          <thead><tr>
+            <th>Lokasi</th><th style="text-align:right">Pendapatan</th><th style="text-align:right">Transaksi</th>
+            <th style="text-align:right">AOV</th><th style="text-align:right">Terbaik (Bln)</th><th style="text-align:right">Pertumbuhan</th><th>Status</th>
+          </tr></thead>
+          <tbody>
+            <tr>
+              <td style="color:#E6A15C;font-weight:600">Hell's Kitchen 🍳</td>
+              <td class="num">$236.511</td><td class="num">50.735</td><td class="num">$4.66</td>
+              <td class="num" style="color:#548C54">Jun $56.957</td><td class="num up">+104%</td>
+              <td><span class="data-table badge" style="color:#548C54;border-color:rgba(180,195,163,.4)">#1 Teratas Keseluruhan ✨</span></td>
+            </tr>
+            <tr>
+              <td style="color:#E08E79;font-weight:600">Astoria 🌸</td>
+              <td class="num">$232.244</td><td class="num">50.599</td><td class="num">$4.59</td>
+              <td class="num" style="color:#548C54">Jun $55.083</td><td class="num up">+102%</td>
+              <td><span class="data-table badge" style="color:#B58D6D;border-color:var(--border)">#2 Konsisten Ramai ⭐</span></td>
+            </tr>
+            <tr>
+              <td style="color:#9AC4C8;font-weight:600">Lower Manhattan 🍵</td>
+              <td class="num">$230.057</td><td class="num">47.782</td><td class="num">$4.81</td>
+              <td class="num" style="color:#548C54">Jun $54.446</td><td class="num up">+105%</td>
+              <td><span class="data-table badge" style="color:#C5A3C3;border-color:rgba(197,163,195,.4)">#3 AOV Tertinggi 💰</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ PRODUK ═══ -->
+<div class="section-view" id="tab-products">
+  <section class="hero reveal" style="padding-top:50px">
+    <div>
+      <div class="hero-eyebrow">Analisis Produk · 9 Kategori</div>
+      <h1 class="hero-title">Rasa yang <em>menghasilkan</em><br>pendapatan nyata.</h1>
+      <p class="hero-desc">Eksplorasi mendalam seluruh portofolio produk — dari bintang yang menjual ribuan hingga kategori yang perlu perhatian lebih.</p>
+    </div>
+    <div class="hero-stats">
+      <div><div class="hero-stat-label">Kategori Aktif</div><div class="hero-stat-value">9</div></div>
+      <div><div class="hero-stat-label">Produk Terlaris</div><div class="hero-stat-value" style="font-size:18px;line-height:1.4">Organic<span class="unit">Lg</span></div></div>
+    </div>
+  </section>
+
+  <div style="padding:0 48px;margin-bottom:18px;display:grid;grid-template-columns:1.5fr 1fr;gap:18px">
+    <!-- FULL PRODUCT TABLE -->
+    <div class="panel reveal">
+      <div class="panel-header">
+        <div><div class="panel-title">Semua Produk Teratas <span class="emoji">✨</span></div><div class="panel-sub">Klik kolom untuk mengurutkan</div></div>
+        <div class="panel-actions">
+          <div class="search-bar" style="padding:6px 14px">
+            <span style="color:var(--muted);font-size:12px">🔍</span>
+            <input type="text" placeholder="Cari produk..." id="prod-search" oninput="filterProductTable(this.value)" style="width:140px">
+          </div>
+        </div>
+      </div>
+      <div style="overflow-x:auto;padding:0 28px 24px">
+        <table class="data-table" id="prod-table">
+          <thead><tr>
+            <th onclick="sortProdTable('rank')" style="cursor:default">#</th>
+            <th onclick="sortProdTable('name')" style="cursor:default">Produk ↕</th>
+            <th onclick="sortProdTable('cat')" style="cursor:default">Kategori ↕</th>
+            <th onclick="sortProdTable('rev')" style="text-align:right;cursor:default">Pendapatan ↕</th>
+            <th style="text-align:right">Porsi</th>
+          </tr></thead>
+          <tbody id="prod-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- CATEGORY DONUT -->
+    <div class="panel reveal">
+      <div class="panel-header">
+        <div><div class="panel-title">Donat Kategori <span class="emoji">🍩</span></div><div class="panel-sub">Porsi pendapatan per kategori</div></div>
+        <div class="panel-tag">INTERAKTIF</div>
+      </div>
+      <div class="panel-body">
+        <canvas id="chartDonut2" height="240"></canvas>
+        <div style="margin-top:16px" id="cat-list-2"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ ANALITIK ═══ -->
+<div class="section-view" id="tab-analytics">
+  <section class="hero reveal" style="padding-top:50px">
+    <div>
+      <div class="hero-eyebrow">Analitik Lanjutan · Wawasan Mendalam</div>
+      <h1 class="hero-title">Data yang<br><em>berbicara</em><br>sendiri.</h1>
+      <p class="hero-desc">Gali lebih dalam dengan visualisasi lanjutan — korelasi, distribusi, dan tren tersembunyi dalam data penjualan Anda.</p>
+    </div>
+    <div class="hero-stats">
+      <div><div class="hero-stat-label">Periode Analisis</div><div class="hero-stat-value">6 <span class="unit">BLN</span></div></div>
+    </div>
+  </section>
+
+  <div style="padding:0 48px;margin-bottom:18px;display:grid;grid-template-columns:1fr 1fr;gap:18px">
+    <!-- POLAR CHART -->
+    <div class="panel reveal">
+      <div class="panel-header">
+        <div><div class="panel-title">Distribusi Kategori <span class="emoji">📊</span></div><div class="panel-sub">Pendapatan per kategori produk</div></div>
+        <div class="panel-tag">HORIZONTAL BAR</div>
+      </div>
+      <div class="panel-body" style="padding-top:10px"><canvas id="chartPolar" height="310"></canvas></div>
+    </div>
+
+    <!-- BUBBLE CHART -->
+    <div class="panel reveal">
+      <div class="panel-header">
+        <div><div class="panel-title">Bubble — Produk vs Volume <span class="emoji">🫧</span></div><div class="panel-sub">Ukuran = pendapatan relatif</div></div>
+        <div class="panel-tag">BUBBLE</div>
+      </div>
+      <div class="panel-body"><canvas id="chartBubble" height="260"></canvas></div>
+    </div>
+  </div>
+
+  <div style="padding:0 48px;margin-bottom:18px">
+    <div class="panel reveal">
+      <div class="panel-header">
+        <div><div class="panel-title">Analisis Pertumbuhan Kumulatif <span class="emoji">📈</span></div><div class="panel-sub">Akumulasi pendapatan Jan–Jun 2023</div></div>
+        <div class="panel-tag">KUMULATIF</div>
+      </div>
+      <div class="panel-body"><canvas id="chartCumulative" height="100"></canvas></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ DATA MANAGER ═══ -->
+<div class="section-view" id="tab-data">
+  <section class="hero reveal" style="padding-top:50px">
+    <div>
+      <div class="hero-eyebrow">Manajemen Data · Semua Transaksi</div>
+      <h1 class="hero-title">Data <em>lengkap,</em><br>kendali penuh.</h1>
+      <p class="hero-desc">Lihat, tambah, hapus, dan ekspor semua 149.116 baris transaksi. Upload file CSV baru untuk memperbarui dataset.</p>
+    </div>
+    <div class="hero-stats">
+      <div><div class="hero-stat-label">Total Baris</div><div class="hero-stat-value" id="dm-total-count">—</div></div>
+      <div><div class="hero-stat-label">Dipilih</div><div class="hero-stat-value" id="dm-sel-count">0</div></div>
+    </div>
+  </section>
+
+  <!-- UPLOAD ZONE -->
+  <div class="upload-zone reveal" id="dm-upload-zone" onclick="document.getElementById('dm-file-input').click()" ondragover="dmDragOver(event)" ondragleave="dmDragLeave(event)" ondrop="dmDrop(event)">
+    <div class="upload-zone-icon">📂</div>
+    <div class="upload-zone-text">Upload CSV untuk memperbarui data</div>
+    <div class="upload-zone-sub">Drag & drop file CSV di sini, atau klik untuk memilih · Format: Coffee_Shop_Sales.csv</div>
+    <input type="file" id="dm-file-input" accept=".csv" style="display:none" onchange="dmLoadFile(this)">
+  </div>
+
+  <!-- TOOLBAR -->
+  <div class="dm-toolbar reveal">
+    <div class="dm-search">
+      <span style="color:var(--muted);font-size:12px">🔍</span>
+      <input type="text" placeholder="Cari transaksi, produk, lokasi..." id="dm-search-input" oninput="dmSearch(this.value)">
+    </div>
+    <select class="dm-select" id="dm-filter-loc" onchange="dmFilter()">
+      <option value="">Semua Lokasi</option>
+      <option value="Astoria">Astoria</option>
+      <option value="Hell's Kitchen">Hell's Kitchen</option>
+      <option value="Lower Manhattan">Lower Manhattan</option>
+    </select>
+    <select class="dm-select" id="dm-filter-cat" onchange="dmFilter()">
+      <option value="">Semua Kategori</option>
+      <option value="Coffee">Coffee</option>
+      <option value="Tea">Tea</option>
+      <option value="Bakery">Bakery</option>
+      <option value="Drinking Chocolate">Drinking Chocolate</option>
+      <option value="Coffee beans">Coffee beans</option>
+      <option value="Branded">Branded</option>
+      <option value="Loose Tea">Loose Tea</option>
+      <option value="Flavours">Flavours</option>
+      <option value="Packaged Chocolate">Packaged Chocolate</option>
+    </select>
+    <button class="dm-btn dm-btn-add" onclick="openAddModal()">＋ Tambah Baris</button>
+    <button class="dm-btn dm-btn-del" onclick="dmDeleteSelected()" id="dm-del-btn" style="display:none">🗑 Hapus Dipilih (<span id="dm-del-count">0</span>)</button>
+    <button class="dm-btn dm-btn-exp" onclick="dmExportCSV()">📥 Ekspor CSV</button>
+    <div class="dm-stats">
+      Tampil: <span id="dm-shown-count">—</span> dari <span id="dm-all-count">—</span> baris
+    </div>
+  </div>
+
+  <!-- TABLE -->
+  <div class="dm-table-wrap reveal">
+    <div class="dm-table-head">
+      <div class="dm-th"><input type="checkbox" id="dm-check-all" class="dm-row-cb" onchange="dmToggleAll(this.checked)"></div>
+      <div class="dm-th sortable" onclick="dmSort('transaction_id')">ID</div>
+      <div class="dm-th sortable" onclick="dmSort('transaction_date')">Tanggal</div>
+      <div class="dm-th sortable" onclick="dmSort('transaction_time')">Waktu</div>
+      <div class="dm-th sortable" onclick="dmSort('transaction_qty')">Qty</div>
+      <div class="dm-th sortable" onclick="dmSort('store_location')">Lokasi</div>
+      <div class="dm-th sortable" onclick="dmSort('product_id')">Prod ID</div>
+      <div class="dm-th sortable" onclick="dmSort('unit_price')">Harga</div>
+      <div class="dm-th sortable" onclick="dmSort('product_category')">Kategori</div>
+      <div class="dm-th sortable" onclick="dmSort('product_type')">Tipe</div>
+      <div class="dm-th sortable" onclick="dmSort('product_detail')">Detail Produk</div>
+      <div class="dm-th">Aksi</div>
+    </div>
+    <div class="dm-virtual-viewport" id="dm-viewport" onscroll="dmOnScroll()">
+      <div class="dm-virtual-inner" id="dm-virtual-inner">
+        <div class="dm-row-container" id="dm-row-container"></div>
+      </div>
+    </div>
+    <div style="padding:10px 16px;border-top:1px solid var(--border);font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--muted);display:flex;justify-content:space-between;align-items:center">
+      <span>💡 Klik header kolom untuk mengurutkan · Centang baris untuk memilih · Klik 🗑 untuk hapus satu baris</span>
+      <span id="dm-page-info"></span>
+    </div>
+  </div>
+</div>
+
+<!-- ADD ROW MODAL -->
+<div class="add-modal-overlay" id="add-modal">
+  <div class="add-modal">
+    <button class="add-modal-close" onclick="closeAddModal()">✕</button>
+    <div class="add-modal-title">Tambah Transaksi Baru</div>
+    <div class="add-modal-sub">Isi semua field · ID transaksi dibuat otomatis</div>
+    <div class="add-form-grid">
+      <div class="add-form-field">
+        <label>Tanggal Transaksi</label>
+        <input type="text" id="af-date" placeholder="1/1/2023">
+      </div>
+      <div class="add-form-field">
+        <label>Waktu</label>
+        <input type="text" id="af-time" placeholder="08:30:00">
+      </div>
+      <div class="add-form-field">
+        <label>Jumlah (Qty)</label>
+        <input type="number" id="af-qty" placeholder="1" min="1">
+      </div>
+      <div class="add-form-field">
+        <label>Lokasi Toko</label>
+        <select id="af-loc">
+          <option value="Astoria">Astoria</option>
+          <option value="Hell's Kitchen">Hell's Kitchen</option>
+          <option value="Lower Manhattan">Lower Manhattan</option>
+        </select>
+      </div>
+      <div class="add-form-field">
+        <label>Store ID</label>
+        <select id="af-store-id">
+          <option value="3">3 — Astoria</option>
+          <option value="5">5 — Lower Manhattan</option>
+          <option value="8">8 — Hell's Kitchen</option>
+        </select>
+      </div>
+      <div class="add-form-field">
+        <label>Product ID</label>
+        <input type="number" id="af-prod-id" placeholder="1–87">
+      </div>
+      <div class="add-form-field">
+        <label>Harga Satuan ($)</label>
+        <input type="number" id="af-price" placeholder="4.50" step="0.01">
+      </div>
+      <div class="add-form-field">
+        <label>Kategori Produk</label>
+        <select id="af-cat">
+          <option value="Coffee">Coffee</option>
+          <option value="Tea">Tea</option>
+          <option value="Bakery">Bakery</option>
+          <option value="Drinking Chocolate">Drinking Chocolate</option>
+          <option value="Coffee beans">Coffee beans</option>
+          <option value="Branded">Branded</option>
+          <option value="Loose Tea">Loose Tea</option>
+          <option value="Flavours">Flavours</option>
+          <option value="Packaged Chocolate">Packaged Chocolate</option>
+        </select>
+      </div>
+      <div class="add-form-field">
+        <label>Tipe Produk</label>
+        <input type="text" id="af-type" placeholder="Latte, Cappuccino...">
+      </div>
+      <div class="add-form-field">
+        <label>Detail Produk</label>
+        <input type="text" id="af-detail" placeholder="Latte Rg, Dark chocolate Lg...">
+      </div>
+    </div>
+    <div class="add-form-actions">
+      <button class="dm-btn" style="border-color:var(--border);color:var(--muted)" onclick="closeAddModal()">Batal</button>
+      <button class="dm-btn dm-btn-add" onclick="dmAddRow()" style="padding:10px 28px;font-size:12px">✓ Simpan Transaksi</button>
+    </div>
+  </div>
+</div>
+
+<hr class="sep">
+<footer>
+  <span>BREW° Intelligence · Coffee_Shop_Sales.xlsx · 149.116 catatan</span>
+  <div class="footer-links">
+    <a class="footer-link" onclick="exportData()">Ekspor CSV</a>
+    <a class="footer-link" onclick="showModal('detail-modal')">Lihat Data</a>
+    <a class="footer-link" onclick="switchTab('overview',document.querySelector('.nav-tab'))">Ke Atas</a>
+  </div>
+  <span>New York City · Januari — Juni 2023</span>
+</footer>
+
+</div><!-- /page -->
+
+<script>
+/* ═══════════════════════════════════
+   CURSOR
+═══════════════════════════════════ */
+const dot=document.getElementById('cursor-dot'),ring=document.getElementById('cursor-ring');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;dot.style.left=mx+'px';dot.style.top=my+'px'});
+(function lerp(){rx+=(mx-rx)*.14;ry+=(my-ry)*.14;ring.style.left=rx+'px';ring.style.top=ry+'px';requestAnimationFrame(lerp)})();
+document.querySelectorAll('a,button,input,select').forEach(el=>{
+  el.addEventListener('mouseenter',()=>document.body.classList.add('cursor-hover'));
+  el.addEventListener('mouseleave',()=>document.body.classList.remove('cursor-hover'));
+});
+
+/* ═══════════════════════════════════
+   PARTICLES
+═══════════════════════════════════ */
+const pc=document.getElementById('particles-canvas'),ctx2=pc.getContext('2d');
+let W,H,parts=[];
+function resize(){W=pc.width=window.innerWidth;H=pc.height=window.innerHeight}
+resize();window.addEventListener('resize',resize);
+
+const bubbleColors=['#E08E79','#FFE599','#9AC4C8','#C5A3C3','#B4C3A3','#FAF6F2'];
+const bubbleTypes=['bubble','heart','star'];
+for(let i=0;i<55;i++){
+  parts.push({
+    x:Math.random()*1920,
+    y:Math.random()*1080,
+    r:Math.random()*2.2+1.2,
+    vx:(Math.random()-.5)*0.24,
+    vy:(Math.random()-.5)*0.24,
+    a:Math.random(),
+    da:Math.random()*0.005+0.001,
+    color:bubbleColors[i%bubbleColors.length],
+    type:bubbleTypes[i%bubbleTypes.length]
+  });
+}
+
+(function animParts(){
+  ctx2.clearRect(0,0,W,H);
+  parts.forEach(p=>{
+    p.x+=p.vx;p.y+=p.vy;p.a+=p.da;
+    if(p.a>1||p.a<0)p.da*=-1;
+    if(p.x<0||p.x>W)p.vx*=-1;
+    if(p.y<0||p.y>H)p.vy*=-1;
+    
+    ctx2.save();
+    ctx2.globalAlpha=p.a*0.45;
+    ctx2.fillStyle=p.color;
+    
+    if (p.type === 'bubble') {
+      ctx2.beginPath();
+      ctx2.arc(p.x,p.y,p.r*3.2,0,Math.PI*2);
+      ctx2.fill();
+    } else if (p.type === 'heart') {
+      const d = p.r * 5;
+      ctx2.translate(p.x, p.y);
+      ctx2.beginPath();
+      ctx2.moveTo(0, d/4);
+      ctx2.quadraticCurveTo(0, 0, d/4, 0);
+      ctx2.quadraticCurveTo(d/2, 0, d/2, d/4);
+      ctx2.quadraticCurveTo(d/2, d/2, 0, d*0.8);
+      ctx2.quadraticCurveTo(-d/2, d/2, -d/2, d/4);
+      ctx2.quadraticCurveTo(-d/2, 0, -d/4, 0);
+      ctx2.quadraticCurveTo(0, 0, 0, d/4);
+      ctx2.fill();
+    } else { // star
+      const spikes=5;
+      const outerR=p.r*5;
+      const innerR=p.r*2.5;
+      let rot=Math.PI/2*3;
+      let cx=p.x;let cy=p.y;
+      let step=Math.PI/spikes;
+      ctx2.beginPath();
+      ctx2.moveTo(cx,cy-outerR);
+      for(let i=0;i<spikes;i++){
+        cx=p.x+Math.cos(rot)*outerR;cy=p.y+Math.sin(rot)*outerR;ctx2.lineTo(cx,cy);rot+=step;
+        cx=p.x+Math.cos(rot)*innerR;cy=p.y+Math.sin(rot)*innerR;ctx2.lineTo(cx,cy);rot+=step;
+      }
+      ctx2.lineTo(p.x,p.y-outerR);ctx2.closePath();ctx2.fill();
+    }
+    ctx2.restore();
+  });
+  requestAnimationFrame(animParts);
+})();
+
+/* ═══════════════════════════════════
+   LIVE CLOCK
+   ═══════════════════════════════════ */
+function updateClock(){
+  const n=new Date();
+  const h=String(n.getHours()).padStart(2,'0'),m=String(n.getMinutes()).padStart(2,'0'),s=String(n.getSeconds()).padStart(2,'0');
+  document.getElementById('live-time').textContent=`${h}:${m}:${s}`;
+}
+setInterval(updateClock,1000);updateClock();
+
+/* ═══════════════════════════════════
+   SCROLL NAV
+   ═══════════════════════════════════ */
+window.addEventListener('scroll',()=>{
+  document.getElementById('main-nav').classList.toggle('scrolled',window.scrollY>40);
+});
+
+/* ═══════════════════════════════════
+   LOADER STEPS
+   ═══════════════════════════════════ */
+const loaderSteps=[
+  'Menyiapkan biji kopi pilihan... ☕',
+  'Mengocok susu sampai lembut... 🥛',
+  'Menggambar latte art lucu... 🎨✨',
+  'Memanaskan mesin espresso... 🔥',
+  'Menyeduh data penuh cinta... 🐾❤️'
+];
+let si=0;
+const stepInterval=setInterval(()=>{si++;if(si<loaderSteps.length)document.getElementById('loader-step').textContent=loaderSteps[si]},520);
+
+window.addEventListener('load',()=>{
+  clearInterval(stepInterval);
+  setTimeout(()=>{
+    document.getElementById('loader').classList.add('hidden');
+    revealAll();animateCounters();animateStoreBars();animateGoalBars();
+    setTimeout(buildCharts,400);
+    setTimeout(buildHeatmap,600);
+    setTimeout(buildForecast,700);
+    setTimeout(buildProductTable,800);
+    setTimeout(()=>showNotif('🐾 Seduhan Siap!','Dashboard Cute Brew siap digunakan dengan cinta. ☕🥛'),3200);
+  },2800);
+});
+
+/* ═══════════════════════════════════
+   REVEAL
+═══════════════════════════════════ */
+function revealAll(){
+  document.querySelectorAll('.reveal').forEach((el,i)=>setTimeout(()=>el.classList.add('shown'),i*80));
+}
+const ro=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting)e.target.classList.add('shown')}),{threshold:.08});
+document.querySelectorAll('.reveal').forEach(el=>ro.observe(el));
+
+/* ═══════════════════════════════════
+   TAB SWITCH
+═══════════════════════════════════ */
+function switchTab(id, btn){
+  document.querySelectorAll('.section-view').forEach(v=>v.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(b=>b.classList.remove('active'));
+  document.getElementById('tab-'+id).classList.add('active');
+  if(btn)btn.classList.add('active');
+  window.scrollTo({top:0,behavior:'smooth'});
+  // rebuild charts for lazy tabs
+  if(id==='locations'){buildRadar();buildLocMonthly()}
+  if(id==='products'){buildDonut2();buildCatList2();buildProductTable()}
+  if(id==='analytics'){buildPolar();buildBubble();buildCumulative()}
+  if(id==='data'){dmInit()}
+  setTimeout(()=>document.querySelectorAll('#tab-'+id+' .reveal').forEach((el,i)=>setTimeout(()=>el.classList.add('shown'),i*80)),50);
+}
+
+/* ═══════════════════════════════════
+   NOTIFICATIONS
+═══════════════════════════════════ */
+function showNotif(title,body){
+  const n=document.getElementById('notif');
+  document.getElementById('notif-title').innerHTML=title;
+  document.getElementById('notif-body').textContent=body;
+  n.classList.add('show');
+  setTimeout(()=>n.classList.remove('show'),4500);
+}
+const notifPool=[
+  ['📈 Tren Positif','Hell\'s Kitchen naik 18% di Juni — rekor baru!'],
+  ['☕ Jam Sibuk','10 pagi mendekati — siapkan staf tambahan.'],
+  ['🏆 Produk Unggulan','Organic Lg memimpin dengan $21.152 bulan ini.'],
+  ['💡 Tip Harian','Bundle kopi + bakery bisa tingkatkan AOV $1,20.'],
+  ['📊 Data Diperbarui','Sinkronisasi terakhir: baru saja.'],
+];
+let ni=0;
+function showRandomNotif(){showNotif(notifPool[ni%notifPool.length][0],notifPool[ni%notifPool.length][1]);ni++}
+
+/* ═══════════════════════════════════
+   MODAL
+═══════════════════════════════════ */
+function showModal(id){document.getElementById(id).classList.add('open')}
+function closeModal(id){document.getElementById(id).classList.remove('open')}
+document.querySelectorAll('.modal-overlay').forEach(o=>o.addEventListener('click',e=>{if(e.target===o)o.classList.remove('open')}));
+
+/* ═══════════════════════════════════
+   FAB
+═══════════════════════════════════ */
+let fabOpen=false;
+function toggleFab(){fabOpen=!fabOpen;document.getElementById('fab-menu').classList.toggle('open',fabOpen);document.getElementById('fab-btn').textContent=fabOpen?'✕':'⚡'}
+
+/* ═══════════════════════════════════
+   EXPORT
+═══════════════════════════════════ */
+function exportData(){
+  const rows=[['Produk','Kategori','Pendapatan (USD)'],...products.map(p=>[p.name,p.cat,p.rev])];
+  const csv=rows.map(r=>r.join(',')).join('\n');
+  const a=document.createElement('a');a.href='data:text/csv,'+encodeURIComponent(csv);a.download='BREW_Data.csv';a.click();
+  showNotif('📥 Ekspor Selesai','File BREW_Data.csv telah diunduh.');
+}
+
+/* ═══════════════════════════════════
+   REFRESH
+═══════════════════════════════════ */
+function refreshDashboard(){showNotif('🔄 Menyegarkan...','Memuat ulang semua data dashboard.');setTimeout(()=>showNotif('✅ Data Diperbarui','Semua grafik diperbarui.'),2000)}
+
+/* ═══════════════════════════════════
+   SEARCH
+═══════════════════════════════════ */
+function handleSearch(v){
+  if(!v.trim()){return}
+  const found=products.filter(p=>p.name.toLowerCase().includes(v.toLowerCase()));
+  if(found.length)showNotif('🔍 Ditemukan',''+found.length+' menu cocok dengan "'+v+'"');
+  else showNotif('🔍 Tidak Ditemukan','"'+v+'" tidak ada di menu.');
+}
+
+/* ═══════════════════════════════════
+   DATA
+   ═══════════════════════════════════ */
+const months=['Jan','Feb','Mar','Apr','Mei','Jun'];
+const astoriaData=[27314,25105,32835,39478,52429,55083];
+const hellsData=[27821,25720,33111,40304,52599,56957];
+const lowerData=[26543,25320,32889,39159,51700,54446];
+
+const categories={
+  labels:['Kopi','Teh','Bakery','Cokelat Minum','Biji Kopi','Bermerek','Teh Lepas','Perisa','Cokelat Kemasan'],
+  values:[269952,196406,82316,72416,40085,13607,11214,8409,4408]
+};
+const catColors=['#B58D6D','#E08E79','#9AC4C8','#C5A3C3','#B4C3A3','#E6A15C','#C7CEEA','#ECC6C0','#D6E8D6'];
+
+const hourLabels=['6','7','8','9','10','11','12','13','14','15','16','17','18','19','20'];
+const hourVals=[4594,13428,17654,17764,18545,9766,8708,8714,8933,8979,9093,8745,7498,6092,603];
+
+const products=[
+  {name:'Sustainably Grown Organic Lg',rev:21152,cat:'Biji Kopi'},
+  {name:'Dark Chocolate Lg',rev:21006,cat:'Cokelat Minum'},
+  {name:'Latte Rg',rev:19112,cat:'Kopi'},
+  {name:'Cappuccino Lg',rev:17642,cat:'Kopi'},
+  {name:'Morning Sunrise Chai Lg',rev:17384,cat:'Teh'},
+  {name:'Latte',rev:17258,cat:'Kopi'},
+  {name:'Jamaican Coffee River Lg',rev:16481,cat:'Kopi'},
+  {name:'Sustainably Grown Organic Rg',rev:16234,cat:'Biji Kopi'},
+  {name:'Cappuccino',rev:15998,cat:'Kopi'},
+  {name:'Brazilian Lg',rev:15110,cat:'Kopi'},
+  {name:'Our Old Time Diner Blend Lg',rev:14823,cat:'Kopi'},
+  {name:'Peppermint Tea',rev:13944,cat:'Teh'},
+  {name:'Green Rooibus Tea',rev:12892,cat:'Teh Lepas'},
+  {name:'Chocolate Croissant',rev:11500,cat:'Bakery'},
+  {name:'Raspberry Scone',rev:10234,cat:'Bakery'},
+];
+
+/* ═══════════════════════════════════
+   CHART DEFAULTS & PLUGINS
+   ═══════════════════════════════════ */
+Chart.defaults.color='#8C7565';
+Chart.defaults.font.family="'Fredoka',sans-serif";
+Chart.defaults.font.size=11;
+const TIP={backgroundColor:'rgba(253,251,249,.97)',borderColor:'rgba(181,141,109,.3)',borderWidth:1.5,titleColor:'#6F4E37',bodyColor:'#8C7565',padding:14,cornerRadius:14,boxPadding:4};
+
+/* Line Glow/Shadow Plugin */
+const lineShadowPlugin={
+  id:'lineShadow',
+  beforeDatasetDraw(chart, args){
+    if(chart.config.type!=='line')return;
+    const {ctx}=chart;
+    ctx.save();
+    ctx.shadowColor=args.meta.dataset.options.borderColor||'rgba(111,78,55,0.24)';
+    ctx.shadowBlur=10;
+    ctx.shadowOffsetX=0;
+    ctx.shadowOffsetY=4;
+  },
+  afterDatasetDraw(chart){
+    if(chart.config.type==='line')chart.ctx.restore();
+  }
+};
+Chart.register(lineShadowPlugin);
+
+/* Donut center-text plugin with inner glass circle */
+const donutCenterPlugin={
+  id:'donutCenter',
+  afterDraw(chart){
+    if(chart.config.type!=='doughnut')return;
+    if(!chart.chartArea)return;
+    const {ctx,chartArea:{top,bottom,left,right}}=chart;
+    const cx=(left+right)/2, cy=(top+bottom)/2;
+    ctx.save();
+    
+    // Draw central card/pill background
+    ctx.beginPath();
+    ctx.arc(cx,cy,54,0,Math.PI*2);
+    ctx.fillStyle='var(--bg2)';
+    ctx.shadowColor='rgba(111,78,55,0.06)';
+    ctx.shadowBlur=12;
+    ctx.fill();
+    
+    ctx.shadowColor='transparent';
+    ctx.textAlign='center';ctx.textBaseline='middle';
+    ctx.fillStyle='var(--gold3)';
+    ctx.font="700 24px 'Fredoka',sans-serif";
+    ctx.fillText('$698k',cx,cy-8);
+    ctx.fillStyle='var(--muted)';
+    ctx.font="600 11px 'Fredoka',sans-serif";
+    ctx.fillText('Total Sales',cx,cy+14);
+    ctx.restore();
+  }
+};
+Chart.register(donutCenterPlugin);
+
+/* ═══════════════════════════════════
+   BUILD CHARTS
+   ═══════════════════════════════════ */
+let chartTrend,chartDonut,chartHourly,chartStoreM,chartRadar,chartLocM,chartPolar,chartBubble,chartCumul,chartDonut2;
+let trendChartType='line';
+
+function buildCharts(){
+  buildTrend('all');buildDonut();buildHourly();buildStoreMonthly();buildProducts();buildCatList();buildSparklines();buildModalTable();
+}
+
+/* SPARKLINES */
+function buildSparklines(){
+  const sp=(id,data,color)=>{const c=document.getElementById(id);if(!c)return;new Chart(c,{type:'line',data:{labels:months,datasets:[{data,borderColor:color,borderWidth:1.5,tension:.4,fill:false,pointRadius:0}]},options:{responsive:true,plugins:{legend:{display:false},tooltip:{enabled:false}},scales:{x:{display:false},y:{display:false}}}})};
+  sp('spark-rev',[27314+27821+26543,25105+25720+25320,32835+33111+32889,39478+40304+39159,52429+52599+51700,55083+56957+54446],'#B58D6D');
+  sp('spark-txn',[22000,20500,25000,29000,38000,42000],'#E08E79');
+  sp('spark-items',[30000,28000,35000,40000,54000,58000],'#9AC4C8');
+  sp('spark-aov',[4.1,4.0,4.3,4.5,4.7,4.9],'#C5A3C3');
+  sp('spark-prods',[70,72,75,76,78,80],'#B4C3A3');
+}
+
+/* TREND */
+function buildTrend(filter){
+  if(chartTrend)chartTrend.destroy();
+  const cvs=document.getElementById('chartTrend');
+  const ctx=cvs.getContext('2d');
+  const cols=[
+    {n:'Astoria',d:astoriaData,h:'#E08E79',f:'all|Astoria'},
+    {n:"Hell's Kitchen",d:hellsData,h:'#E6A15C',f:'all|hells'},
+    {n:'Lower Manhattan',d:lowerData,h:'#9AC4C8',f:'all|lower'}
+  ];
+  const datasets=cols.filter(c=>c.f.split('|').some(k=>k===filter)).map(c=>{
+    const r=parseInt(c.h.slice(1,3),16),g=parseInt(c.h.slice(3,5),16),b=parseInt(c.h.slice(5,7),16);
+    const grad=ctx.createLinearGradient(0,0,0,280);
+    grad.addColorStop(0,`rgba(${r},${g},${b},0.26)`);
+    grad.addColorStop(1,`rgba(${r},${g},${b},0.0)`);
+    return {
+      label:c.n,
+      data:c.d,
+      borderColor:c.h,
+      backgroundColor:grad,
+      tension:.45,
+      fill:true,
+      borderWidth:3,
+      pointRadius:6,
+      pointHoverRadius:10,
+      pointBackgroundColor:'#FFFFFF',
+      pointBorderColor:c.h,
+      pointBorderWidth:3,
+      pointHoverBackgroundColor:'#FFFFFF',
+      pointHoverBorderColor:c.h,
+      pointHoverBorderWidth:4
+    };
+  });
+  chartTrend=new Chart(cvs,{
+    type:trendChartType==='area'?'line':trendChartType,
+    data:{labels:months,datasets},
+    options:{responsive:true,interaction:{mode:'index',intersect:false},plugins:{legend:{display:false},tooltip:{...TIP,callbacks:{label:c=>`\u00a0${c.dataset.label}: $${c.parsed.y.toLocaleString()}`}}},scales:{x:{grid:{color:'rgba(181,141,109,.06)'},ticks:{color:'#8C7565',font:{weight:'600'}},border:{color:'transparent'}},y:{grid:{color:'rgba(181,141,109,.06)'},ticks:{color:'#8C7565',callback:v=>'$'+(v/1000).toFixed(0)+'k'},border:{color:'transparent'}}}}
+  });
+}
+
+function filterTrend(f,btn){document.querySelectorAll('#trend-filter .fpill').forEach(b=>b.classList.remove('on'));btn.classList.add('on');buildTrend(f)}
+
+let chartTypeCycle=['line','bar'];let chartTypeIdx=0;
+function toggleChartType(){chartTypeIdx=(chartTypeIdx+1)%chartTypeCycle.length;trendChartType=chartTypeCycle[chartTypeIdx];document.getElementById('chart-type-btn').textContent=chartTypeIdx===0?'Area':'Batang';const f=document.querySelector('#trend-filter .fpill.on');buildTrend(f?f.textContent.trim()==='Semua'?'all':f.textContent.trim()==='Astoria'?'Astoria':f.textContent.trim().includes('Hell')? 'hells':'lower':'all')}
+
+/* DONUT */
+const donutOpts=(extra={})=>({responsive:true,cutout:'70%',animation:{animateRotate:true,duration:900},plugins:{donutCenter:true,legend:{display:false},tooltip:{...TIP,callbacks:{label:c=>` $${c.parsed.toLocaleString()} · ${(c.parsed/698812*100).toFixed(1)}%`}}},...extra});
+function buildDonut(){
+  if(chartDonut)chartDonut.destroy();
+  chartDonut=new Chart(document.getElementById('chartDonut'),{
+    type:'doughnut',
+    data:{
+      labels:categories.labels,
+      datasets:[{
+        data:categories.values,
+        backgroundColor:catColors,
+        borderColor:'var(--bg1)',
+        borderWidth:3,
+        borderRadius:8,
+        spacing:5,
+        hoverOffset:16,
+        hoverBorderWidth:4
+      }]
+    },
+    options:donutOpts()
+  });
+}
+function buildCatList(){
+  document.getElementById('cat-list').innerHTML=categories.labels.map((l,i)=>`
+    <div class="cat-row"><div class="cat-swatch" style="background:${catColors[i]};box-shadow:0 2px 6px ${catColors[i]}55"></div>
+    <div class="cat-label">${l}</div>
+    <div class="cat-pct">${(categories.values[i]/698812*100).toFixed(1)}%</div>
+    <div class="cat-val">$${(categories.values[i]/1000).toFixed(0)}k</div></div>`).join('');
+}
+function buildDonut2(){
+  if(chartDonut2)chartDonut2.destroy();
+  chartDonut2=new Chart(document.getElementById('chartDonut2'),{
+    type:'doughnut',
+    data:{
+      labels:categories.labels,
+      datasets:[{
+        data:categories.values,
+        backgroundColor:catColors,
+        borderColor:'var(--bg1)',
+        borderWidth:3,
+        borderRadius:8,
+        spacing:5,
+        hoverOffset:16,
+        hoverBorderWidth:4
+      }]
+    },
+    options:donutOpts()
+  });
+}
+function buildCatList2(){
+  document.getElementById('cat-list-2').innerHTML=categories.labels.map((l,i)=>`
+    <div class="cat-row"><div class="cat-swatch" style="background:${catColors[i]};box-shadow:0 2px 6px ${catColors[i]}55"></div>
+    <div class="cat-label">${l}</div>
+    <div class="cat-pct">${(categories.values[i]/698812*100).toFixed(1)}%</div>
+    <div class="cat-val">$${(categories.values[i]/1000).toFixed(0)}k</div></div>`).join('');
+}
+
+/* HOURLY */
+let hourlyMode='txn';
+function buildHourly(){
+  if(chartHourly)chartHourly.destroy();
+  const cvs=document.getElementById('chartHourly');
+  const ctx=cvs.getContext('2d');
+  const vals=hourlyMode==='txn'?hourVals:hourVals.map(v=>+(v*4.69/1000).toFixed(1));
+  
+  chartHourly=new Chart(cvs,{
+    type:'bar',
+    data:{
+      labels:hourLabels,
+      datasets:[{
+        data:vals,
+        backgroundColor: (context) => {
+          const chart = context.chart;
+          const {ctx, chartArea} = chart;
+          if (!chartArea) return 'rgba(181,141,109,0.7)';
+          const g = ctx.createLinearGradient(0, chartArea.bottom, 0, chartArea.top);
+          g.addColorStop(0, 'rgba(181, 141, 109, 0.2)');
+          g.addColorStop(1, 'rgba(181, 141, 109, 0.92)');
+          return g;
+        },
+        borderRadius:20,
+        borderSkipped:false,
+        hoverBackgroundColor: (context) => {
+          const chart = context.chart;
+          const {ctx, chartArea} = chart;
+          if (!chartArea) return '#6F4E37';
+          const g = ctx.createLinearGradient(0, chartArea.bottom, 0, chartArea.top);
+          g.addColorStop(0, 'rgba(111, 78, 55, 0.35)');
+          g.addColorStop(1, 'rgba(111, 78, 55, 0.95)');
+          return g;
+        }
+      }]
+    },
+    options:{responsive:true,plugins:{legend:{display:false},tooltip:{...TIP,callbacks:{label:c=>hourlyMode==='txn'?` ${c.parsed.y.toLocaleString()} transaksi`:` $${c.parsed.y.toFixed(1)}k estimasi`}}},scales:{x:{grid:{display:false},ticks:{color:'#8C7565',font:{weight:'600'}},border:{color:'transparent'}},y:{grid:{color:'rgba(181,141,109,.06)'},ticks:{color:'#8C7565',callback:v=>hourlyMode==='txn'?(v/1000).toFixed(0)+'k':'$'+v+'k'},border:{color:'transparent'}}}}
+  });
+}
+function filterHourly(mode,btn){document.querySelectorAll('.fpill').forEach(b=>{if(b.onclick&&b.onclick.toString().includes('filterHourly'))b.classList.remove('on')});btn.classList.add('on');hourlyMode=mode;buildHourly()}
+
+/* STORE MONTHLY */
+function buildStoreMonthly(){
+  if(chartStoreM)chartStoreM.destroy();
+  const cvs=document.getElementById('chartStoreMonthly');
+  
+  chartStoreM=new Chart(cvs,{
+    type:'bar',
+    data:{
+      labels:months,
+      datasets:[
+        {
+          label:'Astoria',
+          data:astoriaData,
+          backgroundColor: (context) => {
+            const chart = context.chart;
+            const {ctx, chartArea} = chart;
+            if (!chartArea) return 'rgba(224,142,121,0.7)';
+            const g = ctx.createLinearGradient(0, chartArea.bottom, 0, chartArea.top);
+            g.addColorStop(0, 'rgba(224,142,121,0.25)');
+            g.addColorStop(1, 'rgba(224,142,121,0.92)');
+            return g;
+          },
+          borderRadius:20,
+          borderSkipped:false,
+          hoverBackgroundColor:'#E08E79'
+        },
+        {
+          label:"Hell's Kitchen",
+          data:hellsData,
+          backgroundColor: (context) => {
+            const chart = context.chart;
+            const {ctx, chartArea} = chart;
+            if (!chartArea) return 'rgba(230,161,92,0.7)';
+            const g = ctx.createLinearGradient(0, chartArea.bottom, 0, chartArea.top);
+            g.addColorStop(0, 'rgba(230, 161, 92, 0.25)');
+            g.addColorStop(1, 'rgba(230, 161, 92, 0.92)');
+            return g;
+          },
+          borderRadius:20,
+          borderSkipped:false,
+          hoverBackgroundColor:'#E6A15C'
+        },
+        {
+          label:'Lower Manhattan',
+          data:lowerData,
+          backgroundColor: (context) => {
+            const chart = context.chart;
+            const {ctx, chartArea} = chart;
+            if (!chartArea) return 'rgba(154,196,200,0.7)';
+            const g = ctx.createLinearGradient(0, chartArea.bottom, 0, chartArea.top);
+            g.addColorStop(0, 'rgba(154, 196, 200, 0.25)');
+            g.addColorStop(1, 'rgba(154, 196, 200, 0.92)');
+            return g;
+          },
+          borderRadius:20,
+          borderSkipped:false,
+          hoverBackgroundColor:'#9AC4C8'
+        }
+      ]
+    },
+    options:{responsive:true,plugins:{legend:{labels:{color:'#8C7565',boxWidth:10,boxHeight:10,font:{size:11,family:"'Fredoka',sans-serif"}}},tooltip:{...TIP,callbacks:{label:c=>` ${c.dataset.label}: $${c.parsed.y.toLocaleString()}`}}},scales:{x:{grid:{display:false},ticks:{color:'#8C7565',font:{size:10}},border:{color:'transparent'}},y:{grid:{color:'rgba(181,141,109,.06)'},ticks:{color:'#8C7565',callback:v=>'$'+(v/1000).toFixed(0)+'k'},border:{color:'transparent'}}}}
+  });
+}
+
+/* RADAR */
+function buildRadar(){
+  if(chartRadar)chartRadar.destroy();
+  const rLabels=['Pendapatan','Transaksi','AOV','Pertumbuhan','Konsistensi'];
+  const rData=[
+    {label:'Astoria',data:[97,99,95,92,98],color:'#E08E79',bg:'rgba(224,142,121,0.1)'},
+    {label:"Hell's Kitchen",data:[100,100,92,95,96],color:'#E6A15C',bg:'rgba(230,161,92,0.1)'},
+    {label:'Lower Manhattan',data:[95,90,100,96,94],color:'#9AC4C8',bg:'rgba(154,196,200,0.1)'}
+  ];
+  chartRadar=new Chart(document.getElementById('chartRadar'),{
+    type:'radar',
+    data:{labels:rLabels,datasets:rData.map(d=>({
+      label:d.label,data:d.data,borderColor:d.color,backgroundColor:d.bg,
+      pointBackgroundColor:'#FFFFFF',
+      pointBorderColor:d.color,
+      pointBorderWidth:2.5,
+      pointRadius:5,
+      pointHoverRadius:8,
+      pointHoverBorderColor:'#FFFFFF',
+      pointHoverBackgroundColor:d.color,
+      borderWidth:3
+    }))},
+    options:{responsive:true,plugins:{
+      legend:{labels:{color:'#8C7565',boxWidth:10,font:{size:11,family:"'Fredoka',sans-serif"}}},
+      tooltip:{...TIP}
+    },scales:{r:{
+      grid:{color:'rgba(181,141,109,.12)',circular:true},
+      ticks:{color:'transparent',stepSize:20},
+      pointLabels:{color:'#8C7565',font:{size:12,weight:'600',family:"'Fredoka',sans-serif"}},
+      angleLines:{color:'rgba(181,141,109,.1)'}
+    }}}
+  });
+}
+
+/* LOC MONTHLY */
+function buildLocMonthly(){
+  if(chartLocM)chartLocM.destroy();
+  const cvs=document.getElementById('chartLocMonthly');
+  const ctx=cvs.getContext('2d');
+  const cols=[{d:astoriaData,h:'#E08E79',n:'Astoria'},{d:hellsData,h:'#E6A15C',n:"Hell's Kitchen"},{d:lowerData,h:'#9AC4C8',n:'Lower Manhattan'}];
+  const sets=cols.map(c=>{
+    const r=parseInt(c.h.slice(1,3),16),g=parseInt(c.h.slice(3,5),16),b=parseInt(c.h.slice(5,7),16);
+    const grad=ctx.createLinearGradient(0,0,0,280);
+    grad.addColorStop(0,`rgba(${r},${g},${b},0.22)`);
+    grad.addColorStop(1,`rgba(${r},${g},${b},0.0)`);
+    return {
+      label:c.n,
+      data:c.d,
+      borderColor:c.h,
+      backgroundColor:grad,
+      tension:.45,
+      fill:true,
+      borderWidth:3,
+      pointRadius:5,
+      pointHoverRadius:8,
+      pointBackgroundColor:'#FFFFFF',
+      pointBorderColor:c.h,
+      pointBorderWidth:2.5
+    };
+  });
+  chartLocM=new Chart(cvs,{type:'line',data:{labels:months,datasets:sets},options:{responsive:true,interaction:{mode:'index',intersect:false},plugins:{legend:{labels:{color:'#8C7565',boxWidth:10,boxHeight:10,font:{size:11,family:"'Fredoka',sans-serif"}}},tooltip:{...TIP,callbacks:{label:c=>` ${c.dataset.label}: $${c.parsed.y.toLocaleString()}`}}},scales:{x:{grid:{color:'rgba(181,141,109,.06)'},ticks:{color:'#8C7565',font:{weight:'600'}},border:{color:'transparent'}},y:{grid:{color:'rgba(181,141,109,.06)'},ticks:{color:'#8C7565',callback:v=>'$'+(v/1000).toFixed(0)+'k'},border:{color:'transparent'}}}}});
+}
+
+/* POLAR → HORIZONTAL BAR WITH pill shapes */
+function buildPolar(){
+  if(chartPolar)chartPolar.destroy();
+  const sorted=[...categories.labels.map((l,i)=>({l,v:categories.values[i],c:catColors[i]}))].sort((a,b)=>b.v-a.v);
+  chartPolar=new Chart(document.getElementById('chartPolar'),{
+    type:'bar',
+    data:{
+      labels:sorted.map(d=>d.l),
+      datasets:[{
+        data:sorted.map(d=>d.v),
+        backgroundColor: (context) => {
+          const chart = context.chart;
+          const {ctx, chartArea} = chart;
+          if (!chartArea) return 'rgba(181,141,109,0.7)';
+          const g = ctx.createLinearGradient(chartArea.left, 0, chartArea.right, 0);
+          const color = sorted[context.dataIndex].c;
+          const r=parseInt(color.slice(1,3),16),gr=parseInt(color.slice(3,5),16),bl=parseInt(color.slice(5,7),16);
+          g.addColorStop(0, `rgba(${r},${gr},${bl},0.25)`);
+          g.addColorStop(1, `rgba(${r},${gr},${bl},0.92)`);
+          return g;
+        },
+        borderColor:sorted.map(d=>d.c),
+        borderWidth:1.5,
+        borderRadius:20,
+        borderSkipped:false,
+        hoverBackgroundColor:sorted.map(d=>d.c),
+      }]
+    },
+    options:{
+      indexAxis:'y',
+      responsive:true,
+      plugins:{
+        legend:{display:false},
+        tooltip:{...TIP,callbacks:{
+          label:c=>` $${c.parsed.x.toLocaleString()} · ${(c.parsed.x/698812*100).toFixed(1)}%`
+        }}
+      },
+      scales:{
+        x:{
+          grid:{color:'rgba(181,141,109,.08)'},
+          ticks:{color:'#8C7565',callback:v=>'$'+(v/1000).toFixed(0)+'k'},
+          border:{color:'rgba(181,141,109,.1)'}
+        },
+        y:{
+          grid:{display:false},
+          ticks:{color:'#8C7565',font:{size:11}},
+          border:{color:'rgba(181,141,109,.1)'}
+        }
+      }
+    }
+  });
+}
+
+/* BUBBLE */
+function buildBubble(){
+  if(chartBubble)chartBubble.destroy();
+  const bData=products.slice(0,8).map((p,i)=>({x:i+1,y:p.rev,r:Math.sqrt(p.rev/1000)*2.8}));
+  chartBubble=new Chart(document.getElementById('chartBubble'),{
+    type:'bubble',
+    data:{
+      datasets:[{
+        label:'Produk',
+        data:bData,
+        backgroundColor: (context) => {
+          const c = catColors[context.dataIndex % catColors.length];
+          return c + '44';
+        },
+        borderColor: (context) => {
+          return catColors[context.dataIndex % catColors.length];
+        },
+        borderWidth:2.5,
+        hoverBorderWidth:4
+      }]
+    },
+    options:{responsive:true,plugins:{legend:{display:false},tooltip:{...TIP,callbacks:{label:(c)=>`${products[c.dataIndex].name}: $${c.parsed.y.toLocaleString()}`}}},scales:{x:{grid:{color:'rgba(181,141,109,.08)'},ticks:{color:'#8C7565',callback:v=>'#'+v},title:{display:true,text:'Peringkat',color:'#8C7565'}},y:{grid:{color:'rgba(181,141,109,.08)'},ticks:{color:'#8C7565',callback:v=>'$'+(v/1000).toFixed(0)+'k'}}}}
+  });
+}
+
+/* CUMULATIVE */
+function buildCumulative(){
+  if(chartCumul)chartCumul.destroy();
+  const cvs=document.getElementById('chartCumulative');
+  const ctx=cvs.getContext('2d');
+  const allMonthly=[27314+27821+26543,25105+25720+25320,32835+33111+32889,39478+40304+39159,52429+52599+51700,55083+56957+54446];
+  const cumul=[];let s=0;allMonthly.forEach(v=>{s+=v;cumul.push(s)});
+  const grad=ctx.createLinearGradient(0,0,0,160);
+  grad.addColorStop(0,'rgba(181,141,109,0.35)');
+  grad.addColorStop(1,'rgba(181,141,109,0.0)');
+  chartCumul=new Chart(cvs,{type:'line',data:{labels:months,datasets:[{label:'Kumulatif',data:cumul,borderColor:'#B58D6D',backgroundColor:grad,tension:.45,fill:true,borderWidth:3.5,pointRadius:6,pointHoverRadius:10,pointBackgroundColor:'#FFFFFF',pointBorderColor:'#B58D6D',pointBorderWidth:3}]},options:{responsive:true,interaction:{mode:'index',intersect:false},plugins:{legend:{display:false},tooltip:{...TIP,callbacks:{label:c=>` Kumulatif: $${c.parsed.y.toLocaleString()}`}}},scales:{x:{grid:{color:'rgba(181,141,109,.06)'},ticks:{color:'#8C7565',font:{weight:'600'}},border:{color:'transparent'}},y:{grid:{color:'rgba(181,141,109,.06)'},ticks:{color:'#8C7565',callback:v=>'$'+(v/1000).toFixed(0)+'k'},border:{color:'transparent'}}}}});
+}
+
+/* PRODUCTS */
+let prodSort='rev';
+function buildProducts(){
+  const max=products[0].rev;
+  const rankClass=['r1','r2','r3'];
+  document.getElementById('products-list').innerHTML=products.map((p,i)=>`
+    <div class="product-row">
+      <div class="product-rank ${i<3?rankClass[i]:'rn'}">${i+1}</div>
+      <div class="product-info">
+        <div class="product-name">${p.name}</div>
+        <div class="product-cat">${p.cat}</div>
+        <div class="product-mini-bar"><div class="product-mini-fill" style="width:${(p.rev/max*100).toFixed(1)}%"></div></div>
+      </div>
+      <div class="product-rev">$${(p.rev/1000).toFixed(1)}k</div>
+    </div>`).join('');
+}
+function sortProducts(by,btn){
+  document.querySelectorAll('#products-list').forEach(()=>{});
+  const sorted=[...products].sort((a,b)=>by==='rev'?b.rev-a.rev:a.name.localeCompare(b.name));
+  const max=sorted[0].rev;
+  document.getElementById('products-list').innerHTML=sorted.map((p,i)=>`
+    <div class="product-row">
+      <div class="product-rank ${i<3?['r1','r2','r3'][i]:'rn'}">${i+1}</div>
+      <div class="product-info">
+        <div class="product-name">${p.name}</div>
+        <div class="product-cat">${p.cat}</div>
+        <div class="product-mini-bar"><div class="product-mini-fill" style="width:${(p.rev/max*100).toFixed(1)}%"></div></div>
+      </div>
+      <div class="product-rev">$${(p.rev/1000).toFixed(1)}k</div>
+    </div>`).join('');
+  document.querySelectorAll('.panel-actions .fpill').forEach(b=>b.classList.remove('on'));
+  if(btn)btn.classList.add('on');
+}
+
+/* PRODUCT TABLE */
+function buildProductTable(){
+  const tbody=document.getElementById('prod-tbody');if(!tbody)return;
+  tbody.innerHTML=products.map((p,i)=>`<tr>
+    <td>${i+1}</td>
+    <td>${p.name}</td>
+    <td><span class="data-table badge" style="color:var(--gold);border-color:var(--border)">${p.cat}</span></td>
+    <td class="num">$${p.rev.toLocaleString()}</td>
+    <td class="num">${(p.rev/698812*100).toFixed(2)}%</td>
+  </tr>`).join('');
+}
+function filterProductTable(v){
+  const rows=document.querySelectorAll('#prod-tbody tr');
+  rows.forEach(r=>{r.style.display=r.textContent.toLowerCase().includes(v.toLowerCase())?'':'none'});
+}
+let prodTableSort={col:'rank',dir:1};
+function sortProdTable(col){
+  const sorted=[...products].sort((a,b)=>{
+    if(col==='rev')return(b.rev-a.rev)*prodTableSort.dir;
+    if(col==='name')return a.name.localeCompare(b.name)*prodTableSort.dir;
+    if(col==='cat')return a.cat.localeCompare(b.cat)*prodTableSort.dir;
+    return 0;
+  });
+  prodTableSort.dir*=-1;
+  const tbody=document.getElementById('prod-tbody');if(!tbody)return;
+  tbody.innerHTML=sorted.map((p,i)=>`<tr>
+    <td>${i+1}</td><td>${p.name}</td>
+    <td><span class="data-table badge" style="color:var(--gold);border-color:var(--border)">${p.cat}</span></td>
+    <td class="num">$${p.rev.toLocaleString()}</td>
+    <td class="num">${(p.rev/698812*100).toFixed(2)}%</td>
+  </tr>`).join('');
+}
+
+/* MODAL TABLE */
+function buildModalTable(){
+  document.getElementById('modal-tbody').innerHTML=products.map((p,i)=>`<tr>
+    <td>${i+1}</td><td>${p.name}</td>
+    <td><span class="data-table badge" style="color:var(--gold);border-color:var(--border)">${p.cat}</span></td>
+    <td class="num">$${p.rev.toLocaleString()}</td>
+    <td class="num">${Math.round(p.rev/4.69).toLocaleString()}</td>
+  </tr>`).join('');
+}
+
+/* HEATMAP */
+function buildHeatmap(){
+  const days=['Sen','Sel','Rab','Kam','Jum','Sab','Min'];
+  const timeSlots=['Pagi (6-9)','Siang (9-12)','Sore (12-15)','Senja (15-18)','Malam (18-20)'];
+  // Simulated data: txn per slot per day
+  const data=[
+    [1200,1350,1400,1300,1500,1800,1700],
+    [3800,4100,4200,3900,4500,5200,5000],
+    [2200,2400,2300,2100,2600,3100,3000],
+    [2100,2300,2400,2000,2500,2900,2800],
+    [800,950,1000,850,1100,1400,1200],
+  ];
+  const allVals=data.flat();const maxV=Math.max(...allVals);const minV=Math.min(...allVals);
+  function heatColor(v){const t=(v-minV)/(maxV-minV);return`rgba(200,169,110,${.08+t*.75})`}
+  let html='<div class="heatmap-grid">';
+  html+='<div class="heatmap-header"></div>';
+  days.forEach(d=>html+=`<div class="heatmap-header">${d}</div>`);
+  timeSlots.forEach((slot,si)=>{
+    html+=`<div class="heatmap-label">${slot}</div>`;
+    days.forEach((d,di)=>{
+      const v=data[si][di];
+      html+=`<div class="heatmap-cell" style="background:${heatColor(v)}" data-val="${v}" data-tip="${slot} · ${d}: ${v.toLocaleString()} txn"></div>`;
+    });
+  });
+  html+='</div>';
+  document.getElementById('heatmap-container').innerHTML=html;
+}
+
+/* FORECAST */
+let forecastMode='daily';
+function buildForecast(){
+  const dayNames=['Sen','Sel','Rab','Kam','Jum','Sab','Min'];
+  const base=[8200,9100,8800,7600,9400,11200,10500];
+  const today=new Date().getDay();
+  document.getElementById('forecast-row').innerHTML=base.map((v,i)=>{
+    const diff=(i-(today===0?7:today)+1+7)%7;
+    const isToday=diff===0;
+    const icons=['☕','🌤️','⛅','🌧️','☀️','🎉','😴'];
+    return`<div class="forecast-day${isToday?' today':''}">
+      <div class="forecast-date">${isToday?'HARI INI':dayNames[(today+i)%7]}</div>
+      <div class="forecast-icon">${icons[i]}</div>
+      <div class="forecast-val">$${(v/1000).toFixed(1)}K</div>
+      <div class="forecast-label">estimasi</div>
+    </div>`;
+  }).join('');
+}
+function switchForecast(mode,btn){
+  forecastMode=mode;
+  document.querySelectorAll('.forecast-row').forEach(()=>{});
+  btn.closest('.panel-actions').querySelectorAll('.fpill').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on');
+  if(mode==='weekly'){
+    const weeks=['Minggu Ini','Minggu 2','Minggu 3','Minggu 4'];
+    const vals=[58400,63200,67100,71500];
+    document.getElementById('forecast-row').innerHTML=vals.map((v,i)=>`
+      <div class="forecast-day${i===0?' today':''}">
+        <div class="forecast-date">${weeks[i]}</div>
+        <div class="forecast-icon">${['📊','📈','🚀','💰'][i]}</div>
+        <div class="forecast-val">$${(v/1000).toFixed(1)}K</div>
+        <div class="forecast-label">proyeksi</div>
+      </div>`).join('');
+  }else buildForecast();
+}
+
+/* ═══════════════════════════════════════════════════════
+   DATA MANAGER
+═══════════════════════════════════════════════════════ */
+let dmData=[];         // full dataset
+let dmFiltered=[];     // after filter/search
+let dmSelected=new Set(); // selected row indices (into dmFiltered)
+let dmSortCol='';
+let dmSortDir=1;
+let dmInited=false;
+
+// Virtual scroll config
+const DM_ROW_H=42;    // px per row
+const DM_BUF=12;      // extra rows above/below viewport
+let dmScrollTop=0;
+
+const catColorMap={
+  'Coffee':'#B58D6D','Tea':'#E08E79','Bakery':'#9AC4C8',
+  'Drinking Chocolate':'#C5A3C3','Coffee beans':'#B4C3A3',
+  'Branded':'#E6A15C','Loose Tea':'#C7CEEA',
+  'Flavours':'#ECC6C0','Packaged Chocolate':'#D6E8D6'
+};
+
+function dmInit(){
+  if(dmInited)return;
+  dmInited=true;
+  // Load the embedded demo data (first 5000 rows for demo; user can upload full CSV)
+  dmLoadDemoData();
+}
+
+function dmLoadDemoData(){
+  // Seed with the summary product data we already have, plus generate full-structure rows
+  // so the table is immediately usable. User can upload CSV to replace.
+  const locs=['Astoria','Hell\'s Kitchen','Lower Manhattan'];
+  const locIds={'Astoria':3,'Hell\'s Kitchen':8,'Lower Manhattan':5};
+  const cats=['Coffee','Tea','Bakery','Drinking Chocolate','Coffee beans','Branded','Loose Tea','Flavours','Packaged Chocolate'];
+  const catTypes={
+    'Coffee':['Latte','Cappuccino','Drip coffee','Brewed Espresso','Americano'],
+    'Tea':['Brewed Chai tea','Herbal Tea','Black tea'],
+    'Bakery':['Pastry','Scone','Croissant','Muffin'],
+    'Drinking Chocolate':['Hot chocolate'],
+    'Coffee beans':['Organic beans','Premium blend'],
+    'Branded':['Branded merchandise'],
+    'Loose Tea':['Green Rooibus','Peppermint loose'],
+    'Flavours':['Syrup add-on'],
+    'Packaged Chocolate':['Chocolate bar']
+  };
+  const details={
+    'Coffee':['Latte Rg','Cappuccino Lg','Ethiopian Rg','Our Old Time Diner Blend Lg','Sustainably Grown Organic Rg','Brazilian Lg','Jamaican Coffee River Lg','Latte Lg'],
+    'Tea':['Spicy Eye Opener Chai Lg','Morning Sunrise Chai Lg','Peppermint Tea Rg'],
+    'Bakery':['Chocolate Croissant','Raspberry Scone','Morning Bun','Blueberry Muffin'],
+    'Drinking Chocolate':['Dark chocolate Lg','Dark chocolate Sm'],
+    'Coffee beans':['Sustainably Grown Organic Lg','Sustainably Grown Organic Rg'],
+    'Branded':['BREW° Tote Bag','BREW° Tumbler'],
+    'Loose Tea':['Green Rooibus Tea','Peppermint loose leaf'],
+    'Flavours':['Hazelnut syrup','Vanilla syrup'],
+    'Packaged Chocolate':['Premium dark chocolate bar']
+  };
+  const prices={'Coffee':4.5,'Tea':3.5,'Bakery':3.25,'Drinking Chocolate':4.25,'Coffee beans':12.0,'Branded':8.5,'Loose Tea':2.75,'Flavours':1.0,'Packaged Chocolate':3.5};
+  
+  showNotif('📂 Memuat data demo...','Menghasilkan 2.000 baris data transaksi.');
+  const rows=[];
+  const startDate=new Date('2023-01-01');
+  for(let i=1;i<=2000;i++){
+    const loc=locs[i%3];
+    const cat=cats[i%cats.length];
+    const types=catTypes[cat];
+    const dets=details[cat];
+    const d=new Date(startDate.getTime()+Math.floor(Math.random()*160)*86400000);
+    const h=String(6+Math.floor(Math.random()*14)).padStart(2,'0');
+    const m=String(Math.floor(Math.random()*60)).padStart(2,'0');
+    const s=String(Math.floor(Math.random()*60)).padStart(2,'0');
+    rows.push({
+      transaction_id:i,
+      transaction_date:`${d.getMonth()+1}/${d.getDate()}/${d.getFullYear()}`,
+      transaction_time:`${h}:${m}:${s}`,
+      transaction_qty:Math.ceil(Math.random()*3),
+      store_id:locIds[loc],
+      store_location:loc,
+      product_id:Math.ceil(Math.random()*87),
+      unit_price:+(prices[cat]+(Math.random()-.5)).toFixed(2),
+      product_category:cat,
+      product_type:types[Math.floor(Math.random()*types.length)],
+      product_detail:dets[Math.floor(Math.random()*dets.length)]
+    });
+  }
+  dmData=rows;
+  dmFiltered=[...dmData];
+  dmRender();
+  showNotif('✅ Data Siap','2.000 baris dimuat · Upload CSV untuk data lengkap 149K baris.');
+}
+
+/* CSV UPLOAD */
+function dmLoadFile(input){
+  const file=input.files[0];
+  if(!file)return;
+  showNotif('📂 Memuat CSV...','Memproses '+file.name+'...');
+  const reader=new FileReader();
+  reader.onload=e=>{
+    const text=e.target.result;
+    const rows=parseCSV(text);
+    if(!rows||rows.length<2){showNotif('❌ Gagal','File CSV tidak valid atau kosong.');return;}
+    dmData=rows.slice(1).map((r,i)=>{
+      const h=rows[0];
+      const obj={};
+      h.forEach((col,ci)=>obj[col.trim()]=r[ci]||'');
+      obj.transaction_id=obj.transaction_id||i+1;
+      obj.transaction_qty=+obj.transaction_qty||1;
+      obj.unit_price=+obj.unit_price||0;
+      obj.store_id=+obj.store_id||0;
+      obj.product_id=+obj.product_id||0;
+      return obj;
+    });
+    dmFiltered=[...dmData];
+    dmSelected.clear();
+    dmSort('transaction_id');
+    dmRender();
+    showNotif('✅ CSV Dimuat',`${dmData.length.toLocaleString()} baris dari ${file.name}`);
+  };
+  reader.readAsText(file);
+}
+function parseCSV(text){
+  const lines=text.split('\n');
+  return lines.filter(l=>l.trim()).map(line=>{
+    const result=[];let cur='';let inQ=false;
+    for(let i=0;i<line.length;i++){
+      if(line[i]==='"'){inQ=!inQ}
+      else if(line[i]===','&&!inQ){result.push(cur.trim());cur=''}
+      else cur+=line[i];
+    }
+    result.push(cur.trim());
+    return result;
+  });
+}
+function dmDragOver(e){e.preventDefault();document.getElementById('dm-upload-zone').classList.add('drag')}
+function dmDragLeave(e){document.getElementById('dm-upload-zone').classList.remove('drag')}
+function dmDrop(e){e.preventDefault();document.getElementById('dm-upload-zone').classList.remove('drag');const f=e.dataTransfer.files[0];if(!f)return;const inp=document.getElementById('dm-file-input');const dt=new DataTransfer();dt.items.add(f);inp.files=dt.files;dmLoadFile(inp)}
+
+/* SEARCH & FILTER */
+let dmSearchQ='';
+let dmFilterLoc='';
+let dmFilterCat='';
+function dmSearch(v){dmSearchQ=v.toLowerCase();dmApplyFilters()}
+function dmFilter(){dmFilterLoc=document.getElementById('dm-filter-loc').value;dmFilterCat=document.getElementById('dm-filter-cat').value;dmApplyFilters()}
+function dmApplyFilters(){
+  dmFiltered=dmData.filter(r=>{
+    const loc=dmFilterLoc?r.store_location===dmFilterLoc:true;
+    const cat=dmFilterCat?r.product_category===dmFilterCat:true;
+    const q=dmSearchQ?(
+      String(r.transaction_id).includes(dmSearchQ)||
+      (r.transaction_date||'').toLowerCase().includes(dmSearchQ)||
+      (r.store_location||'').toLowerCase().includes(dmSearchQ)||
+      (r.product_category||'').toLowerCase().includes(dmSearchQ)||
+      (r.product_type||'').toLowerCase().includes(dmSearchQ)||
+      (r.product_detail||'').toLowerCase().includes(dmSearchQ)
+    ):true;
+    return loc&&cat&&q;
+  });
+  dmSelected.clear();
+  dmUpdateSelUI();
+  dmRender();
+}
+
+/* SORT */
+function dmSort(col){
+  if(dmSortCol===col)dmSortDir*=-1;
+  else{dmSortCol=col;dmSortDir=1;}
+  // Update header classes
+  document.querySelectorAll('.dm-th.sortable').forEach(th=>{th.classList.remove('asc','desc')});
+  const cols=['transaction_id','transaction_date','transaction_time','transaction_qty','store_location','product_id','unit_price','product_category','product_type','product_detail'];
+  const idx=cols.indexOf(col);
+  if(idx>=0){
+    const ths=document.querySelectorAll('.dm-th.sortable');
+    if(ths[idx]){ths[idx].classList.add(dmSortDir===1?'asc':'desc')}
+  }
+  const numCols=['transaction_id','transaction_qty','store_id','product_id','unit_price'];
+  dmFiltered.sort((a,b)=>{
+    const av=numCols.includes(col)?+(a[col]||0):String(a[col]||'');
+    const bv=numCols.includes(col)?+(b[col]||0):String(b[col]||'');
+    if(av<bv)return -dmSortDir;
+    if(av>bv)return dmSortDir;
+    return 0;
+  });
+  dmScrollTop=0;
+  document.getElementById('dm-viewport').scrollTop=0;
+  dmRender();
+}
+
+/* VIRTUAL SCROLL RENDER */
+function dmRender(){
+  const total=dmFiltered.length;
+  const viewport=document.getElementById('dm-viewport');
+  const inner=document.getElementById('dm-virtual-inner');
+  const container=document.getElementById('dm-row-container');
+  inner.style.height=total*DM_ROW_H+'px';
+
+  const viewH=viewport.clientHeight||520;
+  const startIdx=Math.max(0,Math.floor(dmScrollTop/DM_ROW_H)-DM_BUF);
+  const endIdx=Math.min(total-1,Math.ceil((dmScrollTop+viewH)/DM_ROW_H)+DM_BUF);
+  container.style.top=startIdx*DM_ROW_H+'px';
+
+  let html='';
+  for(let i=startIdx;i<=endIdx;i++){
+    const r=dmFiltered[i];
+    const sel=dmSelected.has(i);
+    const cc=catColorMap[r.product_category]||'#6F4E37';
+    html+=`<div class="dm-row${sel?' selected':''}" data-idx="${i}">
+      <div class="dm-cell-wrap"><input type="checkbox" class="dm-row-cb" ${sel?'checked':''} onchange="dmToggleRow(${i},this.checked)"></div>
+      <div class="dm-cell num" title="${r.transaction_id}">${r.transaction_id}</div>
+      <div class="dm-cell" title="${r.transaction_date}">${r.transaction_date}</div>
+      <div class="dm-cell" style="color:var(--muted)" title="${r.transaction_time}">${r.transaction_time}</div>
+      <div class="dm-cell num" title="${r.transaction_qty}">${r.transaction_qty}</div>
+      <div class="dm-cell" style="color:${r.store_location==="Hell's Kitchen"?'#E6A15C':r.store_location==='Astoria'?'#E08E79':'#9AC4C8'}" title="${r.store_location}">${r.store_location}</div>
+      <div class="dm-cell" style="color:var(--muted)">${r.product_id}</div>
+      <div class="dm-cell num">$${(+r.unit_price||0).toFixed(2)}</div>
+      <div class="dm-cell-wrap"><span class="dm-cell cat-badge" style="color:${cc};border-color:${cc}44">${r.product_category}</span></div>
+      <div class="dm-cell" style="color:var(--muted);font-size:10px" title="${r.product_type}">${(r.product_type||'').substring(0,20)}</div>
+      <div class="dm-cell" title="${r.product_detail}">${(r.product_detail||'').substring(0,24)}</div>
+      <div class="dm-cell-wrap"><button class="dm-row-del" title="Hapus baris ini" onclick="dmDeleteRow(${i})">🗑</button></div>
+    </div>`;
+  }
+  container.innerHTML=html;
+
+  // Update stats
+  document.getElementById('dm-total-count').textContent=total.toLocaleString();
+  document.getElementById('dm-all-count').textContent=total.toLocaleString();
+  document.getElementById('dm-shown-count').textContent=total.toLocaleString();
+  document.getElementById('dm-page-info').textContent=`Baris ${startIdx+1}–${Math.min(endIdx+1,total)} dari ${total.toLocaleString()}`;
+}
+
+function dmOnScroll(){
+  dmScrollTop=document.getElementById('dm-viewport').scrollTop;
+  dmRender();
+}
+
+/* SELECTION */
+function dmToggleRow(idx,checked){
+  if(checked)dmSelected.add(idx);else dmSelected.delete(idx);
+  dmUpdateSelUI();
+}
+function dmToggleAll(checked){
+  if(checked){dmFiltered.forEach((_,i)=>dmSelected.add(i))}
+  else dmSelected.clear();
+  dmUpdateSelUI();
+  dmRender();
+}
+function dmUpdateSelUI(){
+  const n=dmSelected.size;
+  document.getElementById('dm-sel-count').textContent=n.toLocaleString();
+  const btn=document.getElementById('dm-del-btn');
+  const cnt=document.getElementById('dm-del-count');
+  if(n>0){btn.style.display='';cnt.textContent=n}else btn.style.display='none';
+}
+
+/* DELETE */
+function dmDeleteRow(idx){
+  const row=dmFiltered[idx];
+  dmData=dmData.filter(r=>r!==row);
+  dmFiltered=dmFiltered.filter((_,i)=>i!==idx);
+  dmSelected.delete(idx);
+  // re-index selected
+  const newSel=new Set();
+  dmSelected.forEach(i=>{if(i<idx)newSel.add(i);else if(i>idx)newSel.add(i-1)});
+  dmSelected=newSel;
+  dmUpdateSelUI();
+  dmRender();
+  showNotif('🗑 Baris Dihapus',`Transaksi #${row.transaction_id} dihapus`);
+}
+function dmDeleteSelected(){
+  if(dmSelected.size===0)return;
+  const toRemove=new Set([...dmSelected].map(i=>dmFiltered[i]));
+  const count=toRemove.size;
+  dmData=dmData.filter(r=>!toRemove.has(r));
+  dmFiltered=dmFiltered.filter(r=>!toRemove.has(r));
+  dmSelected.clear();
+  dmUpdateSelUI();
+  dmRender();
+  showNotif('🗑 Dihapus',`${count} baris dihapus dari dataset`);
+}
+
+/* ADD ROW */
+function openAddModal(){
+  // Set default date/time
+  const now=new Date();
+  document.getElementById('af-date').value=`${now.getMonth()+1}/${now.getDate()}/${now.getFullYear()}`;
+  document.getElementById('af-time').value=`${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}:00`;
+  document.getElementById('af-qty').value=1;
+  document.getElementById('af-price').value='4.50';
+  document.getElementById('add-modal').classList.add('open');
+}
+function closeAddModal(){document.getElementById('add-modal').classList.remove('open')}
+document.getElementById('add-modal').addEventListener('click',e=>{if(e.target===document.getElementById('add-modal'))closeAddModal()});
+
+function dmAddRow(){
+  const maxId=dmData.length?Math.max(...dmData.map(r=>+r.transaction_id||0)):0;
+  const locVal=document.getElementById('af-loc').value;
+  const newRow={
+    transaction_id:maxId+1,
+    transaction_date:document.getElementById('af-date').value||'1/1/2023',
+    transaction_time:document.getElementById('af-time').value||'08:00:00',
+    transaction_qty:+document.getElementById('af-qty').value||1,
+    store_id:+document.getElementById('af-store-id').value||3,
+    store_location:locVal,
+    product_id:+document.getElementById('af-prod-id').value||1,
+    unit_price:+document.getElementById('af-price').value||4.5,
+    product_category:document.getElementById('af-cat').value,
+    product_type:document.getElementById('af-type').value||'Unknown',
+    product_detail:document.getElementById('af-detail').value||'Unknown'
+  };
+  dmData.unshift(newRow);
+  dmFiltered.unshift(newRow);
+  closeAddModal();
+  document.getElementById('dm-viewport').scrollTop=0;
+  dmScrollTop=0;
+  dmRender();
+  showNotif('✅ Transaksi Ditambahkan',`ID #${newRow.transaction_id} · ${newRow.product_detail}`);
+}
+
+/* EXPORT CSV */
+function dmExportCSV(){
+  const cols=['transaction_id','transaction_date','transaction_time','transaction_qty','store_id','store_location','product_id','unit_price','product_category','product_type','product_detail'];
+  const header=cols.join(',');
+  const rows=dmFiltered.map(r=>cols.map(c=>{
+    const v=String(r[c]||'');return v.includes(',')? `"${v}"`:v;
+  }).join(','));
+  const csv=[header,...rows].join('\n');
+  const a=document.createElement('a');
+  a.href='data:text/csv;charset=utf-8,'+encodeURIComponent(csv);
+  a.download='BREW_Data_Export.csv';a.click();
+  showNotif('📥 Ekspor Selesai',`${dmFiltered.length.toLocaleString()} baris diekspor`);
+}
+
+/* ═══════════════════════════════════
+   ANIMATIONS & THEMING
+═══════════════════════════════════ */
+function animateCounters(){
+  const targets = {
+    'k-rev': 698812,
+    'k-txn': 149116,
+    'k-items': 213912,
+    'k-aov': 4.69,
+    'k-prods': 87
+  };
+  const duration = 1600; // ms
+  const start = performance.now();
+  
+  function update(now) {
+    const elapsed = now - start;
+    const progress = Math.min(elapsed / duration, 1);
+    const ease = 1 - Math.pow(1 - progress, 3); // cubic out
+    
+    for (const [id, target] of Object.entries(targets)) {
+      const el = document.getElementById(id);
+      if (!el) continue;
+      const val = target * ease;
+      if (id === 'k-rev') {
+        el.textContent = Math.floor(val).toLocaleString();
+      } else if (id === 'k-txn' || id === 'k-items') {
+        el.textContent = Math.floor(val).toLocaleString();
+      } else if (id === 'k-aov') {
+        el.textContent = val.toFixed(2);
+      } else {
+        el.textContent = Math.floor(val);
+      }
+    }
+    
+    // Animate KPI Progress Bars
+    const revBar = document.getElementById('kpi-bar-rev');
+    const txnBar = document.getElementById('kpi-bar-txn');
+    const itemsBar = document.getElementById('kpi-bar-items');
+    const aovBar = document.getElementById('kpi-bar-aov');
+    const prodsBar = document.getElementById('kpi-bar-prods');
+    
+    if (revBar) revBar.style.width = (ease * 100) + '%';
+    if (txnBar) txnBar.style.width = (ease * 100) + '%';
+    if (itemsBar) itemsBar.style.width = (ease * 100) + '%';
+    if (aovBar) aovBar.style.width = (ease * 100) + '%';
+    if (prodsBar) prodsBar.style.width = (ease * 100) + '%';
+    
+    if (progress < 1) {
+      requestAnimationFrame(update);
+    }
+  }
+  requestAnimationFrame(update);
+}
+
+function animateStoreBars(){
+  document.querySelectorAll('.store-fill').forEach(el=>{
+    const w = el.getAttribute('data-w') || '0%';
+    el.style.width = w;
+  });
+}
+
+function animateGoalBars(){
+  document.querySelectorAll('.goal-fill').forEach(el=>{
+    const t = el.getAttribute('data-target') || '0';
+    el.style.width = t + '%';
+  });
+}
+
+function toggleTheme(){
+  document.body.classList.toggle('dark');
+  const isDark = document.body.classList.contains('dark');
+  
+  // Update Chart default text color
+  Chart.defaults.color = isDark ? '#FFF0E0' : '#8C7565';
+  
+  // Update Tooltip defaults
+  TIP.backgroundColor = isDark ? 'rgba(42,30,23,.97)' : 'rgba(253,251,249,.97)';
+  TIP.borderColor = isDark ? 'rgba(215,184,153,.3)' : 'rgba(181,141,109,.3)';
+  TIP.titleColor = isDark ? '#FFF0E0' : '#6F4E37';
+  TIP.bodyColor = isDark ? '#A99282' : '#8C7565';
+  
+  // Re-build all active charts to apply new color settings
+  buildCharts();
+  
+  // Re-build tab-specific widgets if active
+  const activeTab = document.querySelector('.nav-tab.active');
+  if (activeTab) {
+    const text = activeTab.textContent.toLowerCase();
+    if (text.includes('lokasi')) {
+      buildRadar();
+      buildLocMonthly();
+    } else if (text.includes('menu')) {
+      buildDonut2();
+    } else if (text.includes('analitik')) {
+      buildPolar();
+      buildBubble();
+      buildCumulative();
+    }
+  }
+  
+  // Rebuild other active views
+  buildHeatmap();
+  buildForecast();
+  
+  // Show theme toggle feedback
+  showNotif(isDark ? '🌙 Tema Malam' : '☀️ Tema Siang', isDark ? 'Menyajikan nuansa coklat kopi pekat.' : 'Menyajikan nuansa coklat susu cerah.');
+}
+
+/* ═══════════════════════════════════
+   MUSIC TOGGLE
+   ═══════════════════════════════════ */
+let musicPlaying = false;
+function toggleMusic(){
+  const audio = document.getElementById('bg-music');
+  const btn   = document.getElementById('music-btn');
+  if(!audio) return;
+  if(musicPlaying){
+    audio.pause();
+    btn.textContent = '🎵 Putar Lofi';
+    btn.classList.remove('playing');
+    musicPlaying = false;
+  } else {
+    audio.volume = 0.35;
+    audio.play().then(()=>{
+      btn.textContent = '⏸ Pause Lofi';
+      btn.classList.add('playing');
+      musicPlaying = true;
+    }).catch(()=>{
+      showNotif('🎵 Musik','Klik sekali lagi untuk memulai musik lofi ☕');
+    });
+  }
+}
+
+</script>
+</body>
+</html>
